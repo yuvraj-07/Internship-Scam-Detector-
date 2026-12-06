@@ -28,7 +28,7 @@
 - [x] Establish academic project scope and target audience (students).
 - [x] Formulate core problem statement (recruitment fraud targeting students).
 - [x] Define approved prototype scope (single-page utility, no accounts).
-- [x] Select approved technical stack (HTML/CSS/JS, Python/Flask, SQLite, SQLAlchemy, pytest).
+- [x] Select approved technical stack: Flask and Python are the implemented backend stack; HTML, CSS, and Vanilla JavaScript are the implemented frontend stack; pytest is used for testing. SQLite and SQLAlchemy were considered during planning, but database persistence was formally deferred and the application currently processes assessments statelessly in memory.
 - [x] Formalize core architectural principles (stateless REST, decoupled verification).
 
 ### Phase 2 — UI/UX Design & Documentation Audit (Completed)
@@ -49,7 +49,7 @@
 - [x] Separate actual scored warnings from missing/unavailable checks (`unverified_checks`).
 - [x] Define hostname syntax validation and domain extraction boundaries (no public suffix or DNS claims).
 - [x] Standardize company reference dataset terminology (`LISTED_IN_REFERENCE_DATASET`, etc.) and clarify limitations.
-- [x] Narrow critical credential theft indicator (`SENSITIVE_CREDENTIALS` = +65) to passwords, OTPs, net banking, blank cheques.
+- [x] Narrow critical credential theft indicator: `SENSITIVE_CREDENTIALS` = +65 applies only to account access credentials such as passwords, OTPs, net banking credentials, UPI/ATM PINs and account access codes. Blank cheques were explicitly excluded.
 - [x] Adopt measured, evidence-based payment explanations across all documents.
 - [x] Implement event-specific deduplication rules and document conservative deduplication limitations.
 - [x] Finalize payment questionnaire contract (`payment_requested`: `yes`/`no`; structured `payment_purpose` enum and optional `payment_purpose_details` as context; `PAYMENT_PURPOSE_UNCLEAR` removed).
