@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_name": "Public Email Providers Reference Dataset",
+  "last_updated_on": "2026-11-27",
+  "coverage_note": "Small, manually curated reference sample of four widely used public email providers and their source-documented domains. Yahoo Mail includes regional and older account domain variations documented in its support article, and Proton Mail includes paid-plan and legacy domains documented by Proton. This dataset is non-exhaustive; absence of a domain from this list does not establish that it is a corporate email domain or prove organizational affiliation.",
+  "providers": [
+    {
+      "provider_id": "prov_google_gmail",
+      "provider_name": "Google — Gmail",
+      "provider_type": "public_webmail",
+      "domains": [
+        {
+          "domain": "gmail.com",
+          "source_ids": [
+            "src_google_gmail_help"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "src_google_gmail_help",
+          "publisher": "Google",
+          "title": "Change your Google Account email address",
+          "source_type": "Official provider support documentation",
+          "url": "https://support.google.com/mail/answer/19870",
+          "retrieved_on": "2026-11-27",
+          "supports_fields": [
+            "domains"
+          ]
+        }
+      ],
+      "last_reviewed_on": "2026-11-27"
+    },
+    {
+      "provider_id": "prov_microsoft_personal",
+      "provider_name": "Microsoft — Personal email",
+      "provider_type": "public_webmail",
+      "domains": [
+        {
+          "domain": "outlook.com",
+          "source_ids": [
+            "src_ms_personal_imap"
+          ]
+        },
+        {
+          "domain": "hotmail.com",
+          "source_ids": [
+            "src_ms_personal_imap"
+          ]
+        },
+        {
+          "domain": "live.com",
+          "source_ids": [
+            "src_ms_personal_imap"
+          ]
+        },
+        {
+          "domain": "msn.com",
+          "source_ids": [
+            "src_ms_personal_imap"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "src_ms_personal_imap",
+          "publisher": "Microsoft",
+          "title": "Settings for IMAP4 access to Microsoft personal email accounts",
+          "source_type": "Official provider support documentation",
+          "url": "https://support.microsoft.com/en-us/outlook/settings-for-imap4-access-to-microsoft-personal-email-accounts",
+          "retrieved_on": "2026-11-27",
+          "supports_fields": [
+            "domains"
+          ]
+        }
+      ],
+      "last_reviewed_on": "2026-11-27"
+    },
+    {
+      "provider_id": "prov_yahoo_mail",
+      "provider_name": "Yahoo Mail",
+      "provider_type": "public_webmail",
+      "domains": [
+        {
+          "domain": "yahoo.com",
+          "source_ids": [
+            "src_yahoo_domain_ext"
+          ]
+        },
+        {
+          "domain": "myyahoo.com",
+          "source_ids": [
+            "src_yahoo_domain_ext"
+          ]
+        },
+        {
+          "domain": "yahoo.co.uk",
+          "notes": "Regional Yahoo Mail domain extension documented by Yahoo support.",
+          "source_ids": [
+            "src_yahoo_domain_ext"
+          ]
+        },
+        {
+          "domain": "yahoo.fr",
+          "notes": "Regional Yahoo Mail domain extension documented by Yahoo support.",
+          "source_ids": [
+            "src_yahoo_domain_ext"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "src_yahoo_domain_ext",
+          "publisher": "Yahoo",
+          "title": "Identify your domain extension in New Yahoo Mail",
+          "source_type": "Official provider support documentation",
+          "url": "https://help.yahoo.com/kb/account/identify-domain-extension-yahoo-mail-sln36743.html",
+          "retrieved_on": "2026-11-27",
+          "supports_fields": [
+            "domains"
+          ]
+        }
+      ],
+      "last_reviewed_on": "2026-11-27"
+    },
+    {
+      "provider_id": "prov_proton_mail",
+      "provider_name": "Proton Mail",
+      "provider_type": "public_webmail",
+      "domains": [
+        {
+          "domain": "proton.me",
+          "source_ids": [
+            "src_proton_aliases"
+          ]
+        },
+        {
+          "domain": "protonmail.com",
+          "source_ids": [
+            "src_proton_aliases"
+          ]
+        },
+        {
+          "domain": "pm.me",
+          "notes": "Paid-plan based short email domain documented by Proton support.",
+          "source_ids": [
+            "src_proton_aliases"
+          ]
+        },
+        {
+          "domain": "protonmail.ch",
+          "notes": "Legacy Proton Mail domain documented by Proton support.",
+          "source_ids": [
+            "src_proton_aliases"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "src_proton_aliases",
+          "publisher": "Proton",
+          "title": "Email addresses and aliases",
+          "source_type": "Official provider support documentation",
+          "url": "https://proton.me/support/addresses-and-aliases",
+          "retrieved_on": "2026-11-27",
+          "supports_fields": [
+            "domains"
+          ]
+        }
+      ],
+      "last_reviewed_on": "2026-11-27"
+    }
+  ]
+}

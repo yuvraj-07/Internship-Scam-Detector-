@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_name": "Indian Companies Reference Dataset",
+  "jurisdiction": "IN",
+  "last_updated_on": "2026-11-25",
+  "coverage_note": "Small, manually curated reference sample of four Indian IT-sector companies. The dataset is non-exhaustive and does not represent overall company legitimacy or scam prevalence.",
+  "records": [
+    {
+      "company_id": "comp_tcs_001",
+      "entity_type": "Company",
+      "canonical_name": "Tata Consultancy Services Limited",
+      "identifiers": {
+        "cin": "L22210MH1995PLC084781"
+      },
+      "registration_details": {
+        "incorporation_year": 1995
+      },
+      "aliases": [
+        {
+          "name": "TCS",
+          "alias_type": "short_name",
+          "source_ids": [
+            "src_tcs_ar_2025_26"
+          ]
+        }
+      ],
+      "official_domains": [
+        {
+          "domain": "tcs.com",
+          "published_url": "https://www.tcs.com",
+          "designation": "Domain designated as official corporate website in cited company source",
+          "source_ids": [
+            "src_tcs_ar_2025_26"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "src_tcs_ar_2025_26",
+          "publisher": "Tata Consultancy Services Limited",
+          "title": "Integrated Annual Report 2025-26",
+          "source_type": "Official annual report",
+          "url": "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/ar/annual-report-2025-2026.pdf",
+          "retrieved_on": "2026-11-17",
+          "data_as_of": "2026-03-31",
+          "supports_fields": [
+            "canonical_name",
+            "identifiers.cin",
+            "registration_details.incorporation_year",
+            "official_domains",
+            "aliases"
+          ]
+        }
+      ],
+      "last_reviewed_on": "2026-11-25"
+    },
+    {
+      "company_id": "comp_infy_001",
+      "entity_type": "Company",
+      "canonical_name": "Infosys Limited",
+      "identifiers": {
+        "cin": "L85110KA1981PLC013115",
+        "exchange_tickers": {
+          "nse": "INFY"
+        }
+      },
+      "registration_details": {
+        "incorporation_date": "1981-07-02"
+      },
+      "aliases": [
+        {
+          "name": "Infosys",
+          "alias_type": "short_name",
+          "source_ids": [
+            "src_infy_faq"
+          ]
+        },
+        {
+          "name": "Infosys Consultants Private Limited",
+          "alias_type": "historical_legal_name",
+          "source_ids": [
+            "src_infy_faq"
+          ]
+        },
+        {
+          "name": "Infosys Technologies Private Limited",
+          "alias_type": "historical_legal_name",
+          "source_ids": [
+            "src_infy_faq"
+          ]
+        },
+        {
+          "name": "Infosys Technologies Limited",
+          "alias_type": "historical_legal_name",
+          "source_ids": [
+            "src_infy_faq"
+          ]
+        }
+      ],
+      "official_domains": [
+        {
+          "domain": "infosys.com",
+          "published_url": "https://www.infosys.com",
+          "designation": "Domain designated as official corporate website in cited company source",
+          "source_ids": [
+            "src_infy_brsr"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "src_infy_brsr",
+          "publisher": "Infosys Limited",
+          "title": "Business Responsibility and Sustainability Report 2025-26",
+          "source_type": "Official annual reporting document",
+          "url": "https://www.infosys.com/investors/reports-filings/annual-report/annual/documents/2025-26/business-responsibility-and-sustainability-report.pdf",
+          "retrieved_on": "2026-11-17",
+          "data_as_of": "2026-03-31",
+          "supports_fields": [
+            "canonical_name",
+            "identifiers.cin",
+            "registration_details.incorporation_date",
+            "official_domains"
+          ]
+        },
+        {
+          "source_id": "src_infy_faq",
+          "publisher": "Infosys Limited",
+          "title": "Investor FAQs",
+          "source_type": "Official company FAQ",
+          "url": "https://www.infosys.com/investors/shareholder-services/faqs.html",
+          "retrieved_on": "2026-11-17",
+          "supports_fields": [
+            "aliases",
+            "identifiers.exchange_tickers"
+          ]
+        }
+      ],
+      "last_reviewed_on": "2026-11-25"
+    },
+    {
+      "company_id": "comp_hcl_001",
+      "entity_type": "Company",
+      "canonical_name": "HCL Technologies Limited",
+      "identifiers": {
+        "cin": "L74140DL1991PLC046369"
+      },
+      "registration_details": {
+        "incorporation_date": "1991-11-12"
+      },
+      "aliases": [
+        {
+          "name": "HCLTech",
+          "alias_type": "brand_name",
+          "source_ids": [
+            "src_hcl_facts"
+          ]
+        },
+        {
+          "name": "HCL Technologies Ltd",
+          "alias_type": "name_variant",
+          "source_ids": [
+            "src_hcl_facts"
+          ]
+        }
+      ],
+      "official_domains": [
+        {
+          "domain": "hcltech.com",
+          "published_url": "https://www.hcltech.com",
+          "designation": "Domain designated as official corporate website in cited company source",
+          "source_ids": [
+            "src_hcl_facts"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "src_hcl_mgt7",
+          "publisher": "HCL Technologies Limited",
+          "title": "Annual Return, Form MGT-7",
+          "source_type": "Official annual return",
+          "url": "https://www.hcltech.com/sites/default/files/document/open/annual-report/2024-10/annual-return.pdf",
+          "retrieved_on": "2026-11-17",
+          "data_as_of": "2024-03-31",
+          "supports_fields": [
+            "canonical_name",
+            "identifiers.cin",
+            "registration_details.incorporation_date"
+          ]
+        },
+        {
+          "source_id": "src_hcl_facts",
+          "publisher": "HCLTech",
+          "title": "Key Facts and Data",
+          "source_type": "Official company facts page",
+          "url": "https://www.hcltech.com/investor-relations/key-facts-and-data",
+          "retrieved_on": "2026-11-17",
+          "supports_fields": [
+            "official_domains",
+            "aliases"
+          ]
+        }
+      ],
+      "last_reviewed_on": "2026-11-25"
+    },
+    {
+      "company_id": "comp_techm_001",
+      "entity_type": "Company",
+      "canonical_name": "Tech Mahindra Limited",
+      "identifiers": {
+        "cin": "L64200MH1986PLC041370",
+        "exchange_tickers": {
+          "nse": "TECHM"
+        }
+      },
+      "registration_details": {
+        "incorporation_year": 1986
+      },
+      "aliases": [],
+      "official_domains": [
+        {
+          "domain": "techmahindra.com",
+          "published_url": "https://www.techmahindra.com",
+          "designation": "Domain designated as official corporate website in cited company source",
+          "source_ids": [
+            "src_techm_ir"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "src_techm_ir",
+          "publisher": "Tech Mahindra Limited",
+          "title": "Investor Relations",
+          "source_type": "Official investor-relations page",
+          "url": "https://www.techmahindra.com/investors/",
+          "retrieved_on": "2026-11-17",
+          "supports_fields": [
+            "canonical_name",
+            "identifiers.cin",
+            "identifiers.exchange_tickers",
+            "registration_details.incorporation_year",
+            "official_domains"
+          ]
+        }
+      ],
+      "last_reviewed_on": "2026-11-25"
+    }
+  ]
+}

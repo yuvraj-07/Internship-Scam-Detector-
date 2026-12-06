@@ -1,0 +1,57 @@
+# Python virtual environment
+.venv/
+venv/
+ENV/
+env/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing, build, and coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.token
+*.pat
+.netrc
+*client_secret*.json
+*credentials*.json
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Logs and temporary files
+*.log
+logs/
+*.tmp
+*.bak
+*.swp
+.temp/
+tmp/
+
+# Node dependencies (not used in prototype)
+node_modules/
+
+# Personal IDE configuration
+.vscode/
+.idea/
+
+# OS-generated files
+.DS_Store
+Thumbs.db

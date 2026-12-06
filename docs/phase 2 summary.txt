@@ -1,0 +1,109 @@
+Project Context Documentation Suite Established
+Project: Internship Scam Detector (Academic Prototype)
+Location: 
+docs/
+
+Role: Senior UI/UX Designer & Software Product Architect
+
+Executive Summary
+Following your requirement, the docs/ directory has been inspected, and the six central reference documents have been created. These files serve as the permanent, single-source-of-truth reference for all future Antigravity sessions and development phases.
+
+Each file is focused, concise, actionable, and strictly synchronized with the approved single-page academic prototype scope. No application code was written.
+
+Central Reference Documents
+
+
+docs/
+├── PRD.md            <-- Product requirements, scope boundaries, limitations
+├── ARCHITECTURE.md   <-- Stack specifications, engine design, data flow, ADRs
+├── RULES.md          <-- Mandatory engineering rules & quality policies
+├── DESIGN.md         <-- Single-page layout, tokens, components, a11y & UX
+├── TASKS.md          <-- Project phase tracking, task checklists, roadmap
+├── MEMORY.md         <-- High-level project state & persistent memory
+└── phase-2/          <-- Comprehensive Phase 2 UX/UI specifications (8 docs)
+1. 
+docs/PRD.md
+Purpose & Mission: Solves the problem of fraudulent recruitment and financial exploitation targeting university students. Guided by the core principle: "One page. One purpose. One clear result."
+Target Users: Undergraduate and postgraduate students, campus placement cells.
+Approved Prototype Scope: Single-page verification interface, 4 form groups, progressive disclosure for fee inquiries, optional evidence upload, 0–100 heuristic risk score, 4-pillar verification matrix, categorized warning cards, and printable report stylesheet.
+Explicit Exclusions: Zero accounts, student logins, admin panels, review queues, saved scan histories, dashboards, or marketing promotional pages.
+Critical Assumptions: Emphasizes that the risk score is a heuristic indicator rather than a mathematical fraud probability, and highlights the company impersonation caveat.
+2. 
+docs/ARCHITECTURE.md
+Approved Stack:
+Frontend: Semantic HTML5, Modern Vanilla CSS, Vanilla JavaScript (ES6+).
+Backend: Python 3.10+ with Flask (RESTful service).
+Database: SQLite 3.
+ORM: SQLAlchemy.
+Testing: pytest.
+Component Responsibilities: Clear division between client-side validation/rendering, Flask API controllers (POST /api/assess), the 4-module risk assessment engine, and anonymous SQLite transaction logging.
+Risk Engine Architecture: Four decoupled modules evaluating Company Existence (20%), Domain & Website (25%), Recruiter Email (25%), and Offer Text/Requests (30%).
+Security & Privacy: Zero PII storage, sandboxed 5 MB file upload processing, content sanitization, and IP rate limiting.
+Architectural Decisions (ADRs): Documents ADR-01 (Stateless REST), ADR-02 (Entity vs. Recruiter Decoupling), and ADR-03 (Graceful Degradation for Network Timeouts).
+3. 
+docs/RULES.md
+Core Engineering Principles: 11 non-negotiable rules governing all development:
+Follow approved architecture and prototype scope.
+Zero speculative dependencies (no unapproved npm or pip packages).
+Avoid over-engineering, unnecessary abstractions, and duplicate wrappers.
+Write straightforward, readable, and maintainable code.
+Implement only requested functionality.
+Zero boilerplate, placeholder methods, or empty stubs.
+No code generation during documentation and planning phases.
+Rigorous input validation and defensive error handling.
+Never claim verification succeeded without verifiable evidence.
+Strict privacy-first data handling (zero personal credential collection).
+Require user approval before changing finalized requirements.
+4. 
+docs/DESIGN.md
+Single-Page UX Direction: Unified vertical layout (Header 
+→
+→ Intro 
+→
+→ Form 
+→
+→ Action 
+→
+→ Results 
+→
+→ Footer).
+Form & Interaction Layout: 4-card form structure with progressive disclosure for advance payment inquiries.
+Design Tokens: Primary Navy (#153B67), Accent Blue (#2785A6), Canvas (#F5F7FA), Surface (#FFFFFF), Text (#26364A), Muted (#6B7788), Success (#16865B), Warning (#D99A25), Danger Red (#C93B2B).
+Responsive & A11y Guidelines: Desktop (
+≥
+1024
+px
+≥1024px), Tablet (
+768
+px
+−
+1023
+px
+768px−1023px), and Mobile (
+<
+768
+px
+<768px) layout grids, minimum 
+44
+×
+44
+px
+44×44px touch targets, WCAG 2.1 Level AA compliance, and high-visibility focus states.
+Phase 2 Cross-References: Direct links to the deep-dive specifications in docs/phase-2/.
+5. 
+docs/TASKS.md
+Phase Roadmap: Outlines all six project phases from conception to academic evaluation.
+Current Phase Status: Phase 1 (Completed), Phase 2 (Completed — Awaiting Review), Phase 3 through 6 (Pending Approval).
+Granular Checklist: Status flags for all tasks within Phase 2 and planned tasks for Phase 3 (Backend Engine Implementation).
+Next Approved Action: Present the documentation suite for stakeholder review and await explicit approval before initiating Phase 3.
+6. 
+docs/MEMORY.md
+Persistent Context: Compact summary of the project purpose, single-page form factor, approved stack, and finalized architectural decisions.
+Session Guardrails: Clear instructions for future agent sessions to reject scope creep (such as authentication or multi-tenant dashboards) and preserve single-page simplicity.
+Verification of Constraints
+Inspection Complete: Existing directories and files were inspected before writing.
+No Redundancy: Each document is strictly focused on its assigned domain without copy-paste repetition.
+Complete Consistency: All six reference documents and the eight Phase 2 specification documents align seamlessly with the single-page prototype scope.
+No Code Written: Zero application code (.py, .html, .css, .js) was generated.
+The project documentation suite is complete, synchronized, and ready for stakeholder review.
+

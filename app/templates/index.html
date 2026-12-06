@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Internship Scam Detector — Academic Prototype</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23153B67'%3E%3Cpath d='M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1 14l-3.5-3.5 1.41-1.41L11 13.17l4.59-4.59L17 10l-6 6z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to assessment form</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand-lockup">
+        <svg class="brand-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1 14l-3.5-3.5 1.41-1.41L11 13.17l4.59-4.59L17 10l-6 6z"/>
+        </svg>
+        <span class="brand-wordmark">Internship Scam Detector</span>
+      </div>
+      <span class="prototype-pill">Academic Prototype</span>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell main-shell">
+    <section class="intro-section" aria-labelledby="page-title">
+      <h1 id="page-title" class="page-title">Check an internship before you apply.</h1>
+      <p class="intro-subtitle">
+        Enter the company and offer details to identify potential warning signs and understand what could be verified.
+      </p>
+      <p class="privacy-note" role="note">
+        We do not ask for or store your personal passwords, banking credentials, or government identity documents.
+        Submitted details are screened transiently in memory and are not saved in browser storage.
+      </p>
+    </section>
+
+    <div id="a11y-status" class="sr-only" role="status" aria-live="polite"></div>
+
+    <section class="card form-card" aria-labelledby="form-heading">
+      <h2 id="form-heading" class="section-heading">Internship Verification Form</h2>
+      <p class="required-legend">Fields marked with <span class="required-mark" aria-hidden="true">*</span><span class="sr-only">an asterisk</span> are required.</p>
+
+      <form id="assessment-form" novalidate>
+        <fieldset id="form-fields-wrapper" class="form-lock-wrapper">
+          <legend class="sr-only">Internship Offer Assessment Fields</legend>
+
+          <!-- Group 1: Company Details -->
+          <fieldset class="form-group" aria-labelledby="group-company-heading">
+            <legend class="sr-only">1. Company Details</legend>
+            <h3 id="group-company-heading" class="group-heading">1. Company Details</h3>
+
+            <div class="input-grid">
+              <div class="field-block" id="field-company_name">
+                <label class="field-label" for="company_name">
+                  Company Name <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="company_name"
+                  name="company_name"
+                  maxlength="150"
+                  required
+                  aria-required="true"
+                  aria-describedby="company_name-help"
+                  placeholder="e.g., Acme Technologies Pvt Ltd"
+                  autocomplete="organization"
+                >
+                <p id="company_name-help" class="field-help">
+                  Enter the full trading or corporate name mentioned in your offer.
+                </p>
+              </div>
+
+              <div class="field-block" id="field-company_website">
+                <label class="field-label" for="company_website">
+                  Company Website <span class="optional-tag">(Optional)</span>
+                </label>
+                <input
+                  type="url"
+                  id="company_website"
+                  name="company_website"
+                  maxlength="255"
+                  aria-describedby="company_website-help"
+                  placeholder="e.g., https://www.acmetech.com"
+                  autocomplete="url"
+                >
+                <p id="company_website-help" class="field-help">
+                  Include the link or domain provided in the offer letter, email, or posting.
+                </p>
+              </div>
+
+              <div class="field-block" id="field-recruiter_name">
+                <label class="field-label" for="recruiter_name">
+                  Recruiter Name <span class="optional-tag">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="recruiter_name"
+                  name="recruiter_name"
+                  maxlength="100"
+                  aria-describedby="recruiter_name-help"
+                  placeholder="e.g., Priya Sharma"
+                >
+                <p id="recruiter_name-help" class="field-help">
+                  Name of the hiring manager, HR coordinator, or sender.
+                </p>
+              </div>
+
+              <div class="field-block" id="field-recruiter_email">
+                <label class="field-label" for="recruiter_email">
+                  Recruiter Email <span class="optional-tag">(Optional)</span>
+                </label>
+                <input
+                  type="email"
+                  id="recruiter_email"
+                  name="recruiter_email"
+                  maxlength="150"
+                  aria-describedby="recruiter_email-help"
+                  placeholder="e.g., priya@acmetech.com or acmehr@gmail.com"
+                >
+                <p id="recruiter_email-help" class="field-help">
+                  Email address used to contact you. Free webmail (Gmail, Yahoo) is a weak warning indicator, not proof of fraud.
+                </p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Group 2: Internship Details -->
+          <fieldset class="form-group" aria-labelledby="group-internship-heading">
+            <legend class="sr-only">2. Internship Details</legend>
+            <h3 id="group-internship-heading" class="group-heading">2. Internship Details</h3>
+
+            <div class="input-grid">
+              <div class="field-block" id="field-internship_role">
+                <label class="field-label" for="internship_role">
+                  Internship Role / Title <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="internship_role"
+                  name="internship_role"
+                  maxlength="120"
+                  required
+                  aria-required="true"
+                  aria-describedby="internship_role-help"
+                  placeholder="e.g., Data Analyst Intern, Frontend Developer Intern"
+                >
+                <p id="internship_role-help" class="field-help">
+                  The specific position or job designation described in the offer.
+                </p>
+              </div>
+
+              <div class="field-block" id="field-duration">
+                <label class="field-label" for="duration">
+                  Internship Duration <span class="optional-tag">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="duration"
+                  name="duration"
+                  maxlength="50"
+                  aria-describedby="duration-help"
+                  placeholder="e.g., 3 Months, 12 weeks"
+                >
+                <p id="duration-help" class="field-help">
+                  Expected tenure of the internship (e.g., 3 Months, 12 weeks).
+                </p>
+              </div>
+
+              <div class="field-block field-span-full" id="field-stipend">
+                <label class="field-label" for="stipend">
+                  Stipend Information <span class="optional-tag">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  id="stipend"
+                  name="stipend"
+                  maxlength="100"
+                  aria-describedby="stipend-help"
+                  placeholder="e.g., ₹15,000 / month, Unpaid, or Performance-based"
+                >
+                <p id="stipend-help" class="field-help">
+                  Mention whether stipend is fixed, variable, performance-linked, or unpaid.
+                </p>
+              </div>
+
+              <div class="field-block field-span-full" id="field-offer_text">
+                <label class="field-label" for="offer_text">
+                  Internship Description or Offer Text <span class="required-mark" aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  id="offer_text"
+                  name="offer_text"
+                  rows="6"
+                  maxlength="10000"
+                  required
+                  aria-required="true"
+                  aria-describedby="offer_text-help offer_text-counter"
+                  placeholder="Paste the complete offer email body, WhatsApp message, or job listing text here..."
+                ></textarea>
+                <div class="textarea-meta">
+                  <p id="offer_text-help" class="field-help">
+                    Include responsibilities, interview summary, and onboarding instructions. Minimum 30 characters.
+                  </p>
+                  <p id="offer_text-counter" class="char-counter" aria-live="off">0 / 10,000 characters</p>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Group 3: Payment & Suspicious Requests -->
+          <fieldset class="form-group form-group--last" aria-labelledby="group-requests-heading">
+            <legend class="sr-only">3. Payment and Suspicious Requests</legend>
+            <h3 id="group-requests-heading" class="group-heading">3. Payment &amp; Suspicious Requests</h3>
+
+            <!-- Question 3.1: payment_requested -->
+            <fieldset
+              class="question-block"
+              id="payment_requested-group"
+              aria-required="true"
+              aria-describedby="payment_requested-help"
+              aria-controls="conditional-payment-details"
+            >
+              <legend class="question-legend">
+                Is the recruiter asking you to pay money as a condition of getting the internship, starting the internship, or receiving the promised certificate?
+                <span class="required-mark" aria-hidden="true">*</span>
+              </legend>
+              <p id="payment_requested-help" class="field-help">
+                Select Yes or No. Genuine corporate internships do not condition selection, starting work, or completion certificates on candidate payments.
+              </p>
+              <div class="segmented-group segmented-two" data-radio-group="payment_requested">
+                <label class="segmented-option" for="payment_requested_yes">
+                  <input type="radio" id="payment_requested_yes" name="payment_requested" value="yes">
+                  <span>Yes</span>
+                </label>
+                <label class="segmented-option" for="payment_requested_no">
+                  <input type="radio" id="payment_requested_no" name="payment_requested" value="no">
+                  <span>No</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Conditional Payment Details -->
+            <div id="conditional-payment-details" class="conditional-payment-panel" aria-hidden="true" hidden>
+              <div class="input-grid">
+                <div class="field-block" id="field-payment_amount">
+                  <label class="field-label" for="payment_amount">
+                    Requested Payment Amount <span class="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="payment_amount"
+                    name="payment_amount"
+                    maxlength="50"
+                    aria-describedby="payment_amount-help"
+                    placeholder="e.g., ₹2,500 or $50"
+                  >
+                  <p id="payment_amount-help" class="field-help">
+                    State the fee amount requested by the recruiter.
+                  </p>
+                </div>
+
+                <div class="field-block" id="field-payment_purpose">
+                  <label class="field-label" for="payment_purpose">
+                    Stated Purpose for Payment <span class="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id="payment_purpose"
+                    name="payment_purpose"
+                    aria-describedby="payment_purpose-help"
+                  >
+                    <option value="">Select purpose...</option>
+                    <option value="registration">Registration / Onboarding / Processing Fee</option>
+                    <option value="training">Training / Induction Material Fee</option>
+                    <option value="equipment">Laptop / Equipment / Deposit Charge</option>
+                    <option value="certificate">Certificate / Evaluation Fee</option>
+                    <option value="independent_course">Independent Course Charge Linked to Offer</option>
+                    <option value="other">Other Reason</option>
+                  </select>
+                  <p id="payment_purpose-help" class="field-help">
+                    Provides context on the stated fee reason (does not independently determine score).
+                  </p>
+                </div>
+
+                <div class="field-block field-span-full" id="field-payment_purpose_details">
+                  <label class="field-label" for="payment_purpose_details">
+                    Additional Payment Explanation <span class="optional-tag">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="payment_purpose_details"
+                    name="payment_purpose_details"
+                    maxlength="200"
+                    aria-describedby="payment_purpose_details-help"
+                    placeholder="e.g., Requested before orientation kit dispatch"
+                  >
+                  <p id="payment_purpose_details-help" class="field-help">
+                    Optional details describing what the recruiter asked you to pay for.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question 3.5: credentials_requested -->
+            <fieldset
+              class="question-block"
+              id="credentials_requested-group"
+              aria-required="true"
+              aria-describedby="credentials_requested-help"
+            >
+              <legend class="question-legend">
+                Does the recruiter ask for account passwords, OTPs, net banking credentials, UPI/ATM PINs, or account access codes?
+                <span class="required-mark" aria-hidden="true">*</span>
+              </legend>
+              <p id="credentials_requested-help" class="field-help">
+                Never share login passwords, SMS/email OTPs, banking credentials, UPI/ATM PINs, or account access codes with a recruiter.
+              </p>
+              <div class="segmented-group segmented-three" data-radio-group="credentials_requested">
+                <label class="segmented-option" for="credentials_requested_yes">
+                  <input type="radio" id="credentials_requested_yes" name="credentials_requested" value="yes">
+                  <span>Yes</span>
+                </label>
+                <label class="segmented-option" for="credentials_requested_no">
+                  <input type="radio" id="credentials_requested_no" name="credentials_requested" value="no">
+                  <span>No</span>
+                </label>
+                <label class="segmented-option" for="credentials_requested_not_sure">
+                  <input type="radio" id="credentials_requested_not_sure" name="credentials_requested" value="not_sure">
+                  <span>Not sure</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Question 3.6: personal_documents_requested -->
+            <fieldset
+              class="question-block question-block--last"
+              id="personal_documents_requested-group"
+              aria-required="true"
+              aria-describedby="personal_documents_requested-help"
+            >
+              <legend class="question-legend">
+                Does the recruiter ask for personal or onboarding identity documents (e.g., resume, college ID, certificates, Aadhaar/PAN copy)?
+                <span class="required-mark" aria-hidden="true">*</span>
+              </legend>
+              <p id="personal_documents_requested-help" class="field-help">
+                Tracked independently from account credentials; standard HR onboarding document requests do not trigger critical credential-theft flags.
+              </p>
+              <div class="segmented-group segmented-three" data-radio-group="personal_documents_requested">
+                <label class="segmented-option" for="personal_documents_requested_yes">
+                  <input type="radio" id="personal_documents_requested_yes" name="personal_documents_requested" value="yes">
+                  <span>Yes</span>
+                </label>
+                <label class="segmented-option" for="personal_documents_requested_no">
+                  <input type="radio" id="personal_documents_requested_no" name="personal_documents_requested" value="no">
+                  <span>No</span>
+                </label>
+                <label class="segmented-option" for="personal_documents_requested_not_sure">
+                  <input type="radio" id="personal_documents_requested_not_sure" name="personal_documents_requested" value="not_sure">
+                  <span>Not sure</span>
+                </label>
+              </div>
+            </fieldset>
+          </fieldset>
+        </fieldset>
+
+        <div id="api-error-banner" class="system-alert system-alert--error" role="alert" aria-live="assertive" tabindex="-1" hidden></div>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-btn" class="btn btn-primary" aria-busy="false">
+            <span id="submit-spinner" class="spinner" aria-hidden="true" hidden></span>
+            <span id="submit-btn-text">Check internship credibility</span>
+          </button>
+          <button type="button" id="clear-form-btn" class="btn btn-secondary">Clear form</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Dynamic Assessment Result Section -->
+    <section id="assessment-result" class="results-section" aria-labelledby="result-heading" hidden>
+      <h2 id="result-heading" class="section-heading">Assessment Result</h2>
+
+      <!-- Overall Risk Score & Summary Card -->
+      <article id="risk-summary-card" class="card result-card risk-banner" tabindex="-1">
+        <div class="risk-banner-top">
+          <div class="risk-badge-wrap">
+            <span id="result-category-badge" class="status-pill"></span>
+          </div>
+          <div id="result-meta" class="result-meta"></div>
+        </div>
+
+        <div class="risk-score-row">
+          <div class="score-readout">
+            <span id="result-risk-score" class="score-number">0</span>
+            <span class="score-denominator">/ 100</span>
+          </div>
+          <div class="score-meter-wrap">
+            <div class="score-meter-labels">
+              <span id="risk-meter-label" class="meter-label">Provisional Heuristic Risk Index (Not a probability of fraud)</span>
+            </div>
+            <div
+              id="risk-meter-track"
+              class="risk-meter-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              aria-labelledby="risk-meter-label"
+            >
+              <div id="risk-meter-fill" class="risk-meter-fill"></div>
+            </div>
+            <div class="meter-scale" aria-hidden="true">
+              <span>0 Low Concern</span>
+              <span>26 Potential Concern</span>
+              <span>61 High Risk</span>
+              <span>100</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <h3 class="subsection-heading">Executive Summary</h3>
+          <p id="result-summary" class="summary-text"></p>
+        </div>
+
+        <div id="result-impersonation-notice" class="callout-warning" role="note" hidden>
+          <h4 class="callout-title">[!] Company Impersonation Caution</h4>
+          <p id="impersonation-notice-text" class="callout-text"></p>
+        </div>
+
+        <p id="result-score-disclaimer" class="score-disclaimer"></p>
+      </article>
+
+      <!-- 4 Decoupled Verification Pillars -->
+      <section class="card result-card" aria-labelledby="pillars-heading">
+        <h3 id="pillars-heading" class="subsection-heading">Independent Verification Pillars</h3>
+        <p class="subsection-subtitle">
+          Verification attributes are reported independently from heuristic risk scoring. A reference match does not verify recruiter authorization or offer authenticity.
+        </p>
+        <div id="pillars-grid" class="pillars-grid"></div>
+      </section>
+
+      <!-- Warning Indicators & Evidence -->
+      <section class="card result-card" aria-labelledby="warnings-heading">
+        <h3 id="warnings-heading" class="subsection-heading">Identified Warning Indicators &amp; Evidence</h3>
+        <p class="subsection-subtitle">
+          Only active findings with positive score contributions appear below. Missing or unavailable checks are listed separately.
+        </p>
+        <div id="warnings-container" class="warnings-container"></div>
+        <details id="suppressed-details" class="suppressed-disclosure" hidden>
+          <summary>Deduplicated / Suppressed Indicators (<span id="suppressed-count">0</span>)</summary>
+          <ul id="suppressed-list" class="suppressed-list"></ul>
+        </details>
+      </section>
+
+      <!-- Unverified Checks & Scope Limitations -->
+      <section class="card result-card unverified-card" aria-labelledby="unverified-heading">
+        <h3 id="unverified-heading" class="subsection-heading">Unverified Checks &amp; Scope Limitations</h3>
+        <p class="subsection-subtitle">
+          These checks could not be completed based on omitted details or offline prototype boundaries. Unverified checks contribute 0 risk points and do not constitute proof of fraud.
+        </p>
+        <ul id="unverified-list" class="unverified-list"></ul>
+      </section>
+
+      <!-- Recommendations -->
+      <section class="card result-card" aria-labelledby="recommendations-heading">
+        <h3 id="recommendations-heading" class="subsection-heading">Recommended Next Steps</h3>
+        <ol id="recommendations-list" class="recommendations-list"></ol>
+      </section>
+
+      <!-- Result Utility Actions -->
+      <div class="result-actions">
+        <button type="button" id="print-report-btn" class="btn btn-secondary">Print / Save PDF Report</button>
+        <button type="button" id="reset-after-result-btn" class="btn btn-secondary">Assess Another Offer</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-title">Internship Scam Detector &bull; Academic Prototype</p>
+      <p class="footer-disclaimer">
+        Automated heuristic screening for educational guidance only. Risk scores reflect identifiable warning indicators and verification gaps, not mathematical fraud probabilities or legal advice.
+      </p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

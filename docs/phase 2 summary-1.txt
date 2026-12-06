@@ -1,0 +1,140 @@
+Stage 3 — Risk Assessment Engine Implementation Report
+
+Project: Internship Scam Detector
+Stage: Stage 3 — Risk Assessment Engine
+Status: Completed and Verified
+Baseline Test Status: 229 passed in 0.22s (100% pass rate)
+
+1. Files Created or Modified
+
+No existing files were modified. The existing Stage 1 Flask foundation and Stage 2 input validators remain completely untouched. Exactly the four required engine and test files were created:
+
+File	Purpose
+app/engine/indicators.py	Indicator definitions catalog, approved finding status taxonomy, severity constants, and structured 8-field WarningIndicator construction.
+app/engine/risk_engine.py	Deterministic scoring engine, pattern heuristics for offer narratives, deduplication rules, verification finding ingestion, category boundaries, unverified checks aggregation, and executive summary generation.
+app/engine/init.py	Clean package interface exposing the engine, data classes, convenience functions (assess_offer), and constants.
+tests/test_risk_engine.py	Comprehensive pytest test suite covering all indicators, deduplication rules, precedence logic, score caps, boundaries, schema conformance, and edge cases (50 test cases).
+2. Implemented Indicator Logic
+
+All 9 approved indicators were implemented with their provisional heuristic weights, severities, and strict finding statuses:
+
+Indicator Code	Points	Severity	Finding Status	Trigger Conditions & Nuance
+FEE_UPFRONT_DEMAND	+65	Critical	USER_REPORTED	Triggered when payment_requested == "yes". Captures payment_amount, payment_purpose, and optional payment_purpose_details as contextual evidence without altering the score.
+FEE_SUSPECTED_TEXT	+35	Moderate	DETECTED_IN_TEXT	Scans offer_text for explicit advance fee demands (registration, training deposit, seat reservation). Excludes explicit no-fee statements ("free of cost"), warnings against paying ("beware of fraud"), optional courses, and unrelated client fees.
+SENSITIVE_CREDENTIALS	+65	Critical	USER_REPORTED	Triggered strictly when credentials_requested == "yes" (account passwords, OTPs, UPI PINs, banking credentials). Standard onboarding documents (personal_documents_requested == "yes") contribute 0 points.
+SENSITIVE_INFO_TEXT	+35	Moderate	DETECTED_IN_TEXT	Detects explicit requests in offer_text for passwords, OTPs, PINs, or blank cheques. Excludes security awareness notices ("Never share your OTP") and standard onboarding documents (resumes, college IDs, PAN/Aadhaar copies for payroll).
+DOMAIN_MISMATCH	+20	Moderate	DERIVED_FROM_SUBMITTED_INPUT	Ingests structured domain comparison findings from verification layer. Represents potential mismatch between recruiter corporate domain and company website.
+RECRUITER_PUBLIC_WEBMAIL	+15	Weak	INDEPENDENTLY_VERIFIED	Ingests structured finding from local curated public-webmail provider classification (gmail.com, yahoo.com, etc.). Scope of INDEPENDENTLY_VERIFIED is explicitly restricted to provider classification—never recruiter identity or offer authenticity.
+NO_INTERVIEW_OFFER	+20	Moderate	DETECTED_IN_TEXT	Detects explicit guarantees of direct appointment or selection without screening/interview. Excludes offers mentioning candidate selection after resume, portfolio, or GitHub review.
+HIGH_PRESSURE_URGENCY	+15	Moderate	DETECTED_IN_TEXT	Detects coercive pressure (e.g., "offer expires in 2 hours or seat given away", "do not consult anyone"). Excludes standard application deadlines or assignment due dates.
+UNREALISTIC_STIPEND	+15	Moderate	DETECTED_IN_TEXT	Conservative text-based heuristic detecting disproportionate compensation promised for minimal work or effortless tasks (e.g., typing work paying ₹60,000/month with no skills). Does not trigger merely because a stipend is high.
+3. Deduplication Behaviour
+
+The engine prevents artificial score inflation by applying the approved deduplication rules:
+
+Payment Overlap: When FEE_UPFRONT_DEMAND (+65) is triggered, matching text-detected fee findings (FEE_SUSPECTED_TEXT, +35) are suppressed. Text evidence is merged into the surviving indicator's supporting evidence, and an audit record is stored in suppressed_indicators.
+Credential Overlap: When SENSITIVE_CREDENTIALS (+65) is triggered, matching text-detected credential findings (SENSITIVE_INFO_TEXT, +35) are suppressed, preserving text excerpts within the active finding.
+Webmail vs. Domain Mismatch Precedence: When RECRUITER_PUBLIC_WEBMAIL (+15) is present, DOMAIN_MISMATCH (+20) is strictly suppressed to avoid double-penalizing the user for the single observation that the recruiter is using public webmail.
+Urgency Attached to Payment: If HIGH_PRESSURE_URGENCY (+15) is attached to a payment demand (e.g., "pay within 2 hours or seat cancelled"), its separate score contribution is suppressed, and the urgency excerpt is retained inside the active payment indicator. Independent urgency tactics remain scored.
+Guaranteed Selection Linked to Payment: If NO_INTERVIEW_OFFER (+20) is part of a payment-linked selection event, its separate contribution is suppressed and noted within the payment finding. Standalone guaranteed selection remains scored.
+Cumulative Distinct Red Flags: Distinct payment (+65) and credential (+65) solicitations both count independently, summing to 130 and capping cleanly at 100.
+4. Risk Calculation and Category Behaviour
+Scoring Formula:
+risk_score
+=
+min
+⁡
+(
+100
+,
+max
+⁡
+(
+0
+,
+∑
+active_deduplicated_indicator_points
+)
+)
+risk_score=min(100,max(0,∑active_deduplicated_indicator_points))
+Category Thresholds:
+0
+≤
+Score
+≤
+25
+0≤Score≤25: low — "Low Concern / Likely Credible"
+26
+≤
+Score
+≤
+60
+26≤Score≤60: potential — "Potential Concern / Proceed with Caution"
+61
+≤
+Score
+≤
+100
+61≤Score≤100: high — "High Risk / Significant Scam Indicators"
+Zero-Score Semantics: A score of 
+0
+0 indicates only that no defined red flags were triggered. It does not certify legal legitimacy. This limitation is prominently stated in the executive summary and score_disclaimer.
+Neutral Non-Penalization: Missing optional inputs, not_sure questionnaire responses, and unavailable verification checks contribute 
+0
+0 penalty points and are routed exclusively to unverified_checks.
+5. Verification-Finding Integration Interface
+
+The engine provides a safe, decoupled ingestion interface via RiskEngine.assess(cleaned_data, verification_findings):
+
+Input Accepts: Lists of dict or WarningIndicator objects.
+Validation: Safely verifies that the indicator code belongs to INDICATOR_DEFINITIONS, that finding_status belongs to VALID_FINDING_STATUSES, and that score_contribution is a positive integer.
+Resilience: Malformed items (nulls, non-dicts, unrecognized codes, negative scores, invalid statuses) are rejected safely without crashing.
+Deduplication: Duplicate indicator submissions with the same code are rejected to ensure idempotency.
+6. Tests Executed and Actual Results
+
+All 50 risk engine unit tests in tests/test_risk_engine.py passed:
+
+test_mandatory_payment_requested_yes: Verified +65 score, High Risk category, schema fields.
+test_mandatory_payment_purposes_provide_context_without_changing_score: Parameterized across all 6 purposes.
+test_payment_requested_no_adds_no_fee_penalty: Verified 0 fee points.
+test_fee_detected_in_text: Verified +35 text fee detection.
+test_fee_exclusions_in_text: Verified 4 exclusion categories (free, warnings, optional courses, client fees).
+test_credentials_requested_yes: Verified +65 credential demand.
+test_personal_documents_yes_does_not_trigger_credentials_penalty: Verified onboarding isolation.
+test_credentials_not_sure_adds_zero_points_and_moves_to_unverified: Verified neutral non-penalization.
+test_credentials_detected_in_text: Verified +35 text credential detection.
+test_credentials_exclusions_in_text: Verified security awareness and HR onboarding exclusions.
+test_deduplication_rule_1_fee_upfront_supersedes_text_fee: Verified Rule 1 deduplication (+65 retained).
+test_deduplication_rule_2_credentials_upfront_supersedes_text_credentials: Verified Rule 2 deduplication (+65 retained).
+test_distinct_payment_and_credential_events_both_count_and_cap_at_100: Verified 65 + 65 = 130 capped at 100.
+test_domain_mismatch_verification_finding_aggregation: Verified +20 finding aggregation.
+test_public_webmail_precedence_suppresses_domain_mismatch: Verified Rule 3 precedence (+15 retained, +20 suppressed).
+test_verification_findings_safely_reject_malformed_entries: Verified safe rejection of invalid findings.
+test_no_interview_offer_standalone: Verified +20 selection detection.
+test_no_interview_offer_excluded_when_portfolio_reviewed: Verified portfolio review exclusion.
+test_no_interview_suppressed_when_part_of_payment_event: Verified Rule 5 payment-linked suppression.
+test_high_pressure_urgency_standalone: Verified +15 urgency detection.
+test_ordinary_deadlines_do_not_trigger_urgency: Verified deadline exclusions.
+test_urgency_suppressed_when_attached_only_to_payment: Verified Rule 4 urgency-payment deduplication.
+test_unrealistic_stipend_detected_with_minimal_work: Verified +15 stipend heuristic.
+test_normal_high_stipend_does_not_trigger_unrealistic_stipend: Verified competitive corporate stipend exclusion.
+test_get_risk_category_boundaries: Parameterized across 10 boundary scores (0, 15, 25, 26, 35, 60, 61, 65, 80, 100).
+test_score_capped_at_100_and_does_not_exceed: Verified multi-indicator cap.
+test_zero_score_clean_offer: Verified clean offer returns score 0, empty warning indicators, disclaimers.
+test_warning_indicator_schema_conformance: Verified strict 8-field schema for every warning.
+test_unverified_checks_separated_from_scored_warnings: Verified NOT_PROVIDED, INCONCLUSIVE, UNAVAILABLE.
+test_risk_assessment_result_to_dict: Verified clean serialization.
+7. Regression Test Results
+
+Running the complete test suite across all stages:
+
+tests/test_api_health.py: 8 passed
+tests/test_assessment_validator.py: 171 passed
+tests/test_risk_engine.py: 50 passed
+Total: 229 passed in 0.22s (0 failed, 0 skipped, 0 regressions)
+8. Known Limitations or Unresolved Issues
+Independent Verification Layer Deferral: In accordance with Stage 3 restrictions, actual company catalog lookups (known_companies.json), domain syntax parsing from company_website, and email domain comparisons are not performed in Stage 3; the engine provides the ingestion interface ready for Stage 4 verification services.
+Single Free-Form Text Narrative: In Stage 3, free-form text is evaluated conservatively against single payment and credential events. Multi-transaction itemization remains deliberately deferred to prevent speculative score inflation.
+No External Network Calls: DNS lookups, TLS validations, and HTTP crawls remain completely absent.
+
+Stage 3 implementation is complete and verified. Awaiting user review and approval before proceeding to Stage 4.
