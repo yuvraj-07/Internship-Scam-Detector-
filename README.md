@@ -64,10 +64,10 @@ INTERNSHIP SCAM DETECTOR/
 │   │   ├── domain_verifier.py      # Offline website hostname syntax extractor
 │   │   └── recruiter_verifier.py   # Offline recruiter email & domain relationship verifier
 │   ├── templates/
-│   │   └── index.html              # Single-page screening UI
+│   │   └── index.html              # Single-page 3-step wizard & dedicated result screen UI
 │   └── static/
-│       ├── css/styles.css          # Design system tokens, responsive layout, @media print
-│       └── js/app.js               # Validation, progressive disclosure, /api/assess client
+│       ├── css/styles.css          # Design system tokens, wizard/result styles, responsive layout, @media print
+│       └── js/app.js               # In-memory wizard validation, clarity helpers, /api/assess client
 ├── docs/                           # Architecture, PRDs, Phase 2/3/6 specs, PROJECT-STATUS.md
 ├── summary/                        # Stage completion and audit reports
 ├── tests/                          # Automated backend, API, HTML/CSS, and JS DOM tests
@@ -148,5 +148,6 @@ INTERNSHIP SCAM DETECTOR/
 
 ## Development Status
 
-- **Completed Backend & Initial Frontend Baseline:** Stages 1 through 6 QA (Flask foundation, strict validator, deterministic risk engine, offline verifiers, `POST /api/assess` API, single-page frontend, and credential-question alignment) are implemented and tracked in [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md).
-- **Approved Next Frontend Work (Not Yet Implemented):** **Stage 6.1 — Guided Assessment Redesign** (three-step guided workflow and dedicated result screen while keeping the backend API contract strictly frozen) is documented and ready for review in [`docs/phase-6/guided-assessment-redesign.md`](docs/phase-6/guided-assessment-redesign.md).
+- **Completed Backend & Guided Frontend Release Baseline (Stages 1–6.2):** Stages 1 through 6.2 — including the Flask foundation, strict JSON validator, deterministic risk engine, offline reference/domain/recruiter verifiers, `POST /api/assess` API, three-step guided assessment wizard (**Stage 6.1**), dedicated result screen with dynamic Verification Limitations panel and student-friendly status labels (**Stage 6.1.1**), and release QA & documentation (**Stage 6.2**) — are implemented and verified (`563 passed, 0 failed`).
+- **Verification Scope:** The automated `pytest` and Node DOM suite verified all routes, validators, scoring rules, verification pillars, and wizard state transitions against the strictly frozen backend API contract ([`docs/phase-6/guided-assessment-redesign.md`](docs/phase-6/guided-assessment-redesign.md)). Desktop and mobile layouts plus three controlled risk scenarios (mandatory upfront payment, sensitive credential request, and company/recruiter domain mismatch) were reviewed manually by the user in a browser and reported as accepted/passed; automated Chrome DevTools inspection was not available on the host. Full details are recorded in [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md).
+- **Pending Academic Work:** Offline evaluation metrics compilation and final academic project documentation (**Phase 6**) remain open future tasks.

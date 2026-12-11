@@ -1,9 +1,11 @@
 # Project Task Tracking & Roadmap
 **Project Name:** Internship Scam Detector  
 **Document ID:** `DOC-REF-TASKS`  
-**Current Phase:** Project Baseline Complete (Stages 1–6 QA) — Stage 6.1 Redesign Next  
-**Phase Status:** Stage 6 QA Complete; Stage 6.1 Guided Redesign Approved (Pending Implementation)  
-**Version:** 1.5.0  
+**Current Phase:** Stage 6.2 Release Complete (Stages 1–6.1.1 Implemented & Reviewed) — Phase 6 Academic Evaluation Pending
+
+**Phase Status:** Guided Assessment Frontend Implemented, Tested, User-Reviewed & Published
+
+**Version:** 1.6.0
 
 ---
 
@@ -15,9 +17,9 @@
 | **Phase 2** | UI/UX Design, Specification & Documentation Audit | **Completed & Approved** |
 | **Phase 3** | Backend Core Engine & System Architecture Planning | **Completed & Approved** |
 | **Stages 1–5.1** | Backend Implementation (Flask, Validator, Engine, Verifiers, API & Audit) | **Completed** |
-| **Stages 6 & 6 QA** | Initial Single-Page Frontend Implementation & Credential Question Fix | **Implemented / Completed** |
-| **Stage 6.1** | Guided Three-Step Assessment Redesign | **Approved — Next Planned Task** |
-| **Phase 5** | Live Browser Visual Verification & End-to-End Integration | **Partially Complete (Live Chrome inspection pending)** |
+| **Stages 6 & 6 QA** | Initial Single-Page Frontend Implementation & Credential Question Fix | **Completed** |
+| **Stages 6.1 & 6.1.1** | Guided Three-Step Assessment Redesign & Result Clarity Improvements | **Implemented & Reviewed** |
+| **Phase 5 (Stage 6.2)** | Automated Integration Tests & User Manual Browser Review | **Completed (Automated Chrome DevTools unavailable on host)** |
 | **Phase 6** | Academic Evaluation & Final Documentation | **Pending** |
 
 ---
@@ -78,16 +80,18 @@
 - [x] Verify accessibility attributes (ARIA roles, live regions, focus management).
 - [x] Stage 6 QA: Remove outdated blank-cheque wording from `credentials_requested` prompt and helper text to match Stage 3.1 rules.
 
-### Stage 6.1 — Guided Assessment Redesign (Approved — Next Planned Task)
+### Stage 6.1 & 6.1.1 — Guided Assessment Redesign & Result Clarity Improvements (Completed)
 - [x] Author active Stage 6.1 specification ([`docs/phase-6/guided-assessment-redesign.md`](phase-6/guided-assessment-redesign.md)).
-- [ ] Implement three-step guided form wizard (`Company & Recruiter Info` → `Internship & Payment Details` → `Review & Generate Assessment`) strictly in memory.
-- [ ] Implement dedicated high-readability Assessment Result screen integrated with the frozen `POST /api/assess` API contract.
-- [ ] Execute Stage 6.1 automated wizard, contract, responsive, and accessibility test checklist.
+- [x] Implement three-step guided form wizard (`Company & Recruiter Info` → `Internship & Payment Details` → `Review & Generate Assessment`) strictly in memory.
+- [x] Implement dedicated high-readability Assessment Result screen integrated with the frozen `POST /api/assess` API contract.
+- [x] Implement Stage 6.1.1 Verification Limitations neutral panel driven dynamically from actual API response data with deduplication and clean empty-state handling.
+- [x] Implement Stage 6.1.1 student-friendly verification status mappings retaining technical API status codes cleanly for transparency without mutating API payloads.
+- [x] Execute Stage 6.1 & 6.1.1 automated wizard, contract, clarity, responsive, and accessibility test suites (`563 passed, 0 failed`).
 
-### Phase 5 — Integration, Testing & End-to-End Verification (In Progress / Remaining)
+### Phase 5 — Integration, Testing & End-to-End Verification (Completed)
 - [x] Connect single-page frontend to Flask backend and execute automated route + Node DOM tests against live `/api/assess` responses.
 - [x] Test realistic scam offer scenarios (advance fee, spoofed domain, legitimate corporate, malformed API error cases) via automated `pytest`.
-- [ ] Complete live Chrome DevTools visual inspection of responsive Desktop/Tablet/Mobile screens (`DevToolsActivePort` was unavailable on host during Stage 6).
+- [x] Complete manual browser review of responsive desktop and mobile interfaces and three controlled risk scenarios (mandatory upfront payment, sensitive credential request, company/recruiter domain mismatch — user-reported as accepted/passed; automated Chrome DevTools inspection was unavailable on host and is not claimed).
 
 ### Phase 6 — Academic Evaluation & Final Documentation (Pending)
 - [ ] Collect test benchmark metrics (accuracy, false positive/negative analysis).
@@ -98,9 +102,9 @@
 
 ## 3. Current Status & Next Approved Action
 
-* **Current Status:** Stages 1–6 QA are complete and tracked in [`docs/PROJECT-STATUS.md`](PROJECT-STATUS.md), establishing the clean baseline for GitHub publication.
-* **Phase Status:** **Baseline Verified — Stage 6.1 Guided Redesign Approved (Not Yet Implemented)**
-* **Next Approved Action:** After this documentation checkpoint and GitHub baseline push are reviewed, begin Stage 6.1 frontend implementation strictly following [`docs/phase-6/guided-assessment-redesign.md`](phase-6/guided-assessment-redesign.md) without modifying the frozen backend contract.
+* **Current Status:** Stages 1–6.2 are complete and tracked in [`docs/PROJECT-STATUS.md`](PROJECT-STATUS.md), covering the frozen backend, guided 3-step assessment wizard, dedicated result screen with Verification Limitations panel and friendly statuses, `563` passing tests, and user-reviewed manual browser QA.
+* **Phase Status:** **Stage 6.2 Release Complete (Phase 6 Academic Evaluation Pending)**
+* **Next Approved Action:** Conduct Phase 6 offline academic evaluation, benchmark metric analysis, and final academic report preparation when scheduled.
 
 ---
 *End of Document `docs/TASKS.md`*

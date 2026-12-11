@@ -242,6 +242,123 @@ def test_root_rejects_post_with_json_405(client):
     assert re.search(r"min-height:\s*44px", Path("app/static/css/styles.css").read_text(encoding="utf-8"))
 
 
+def test_stage_61_guided_wizard_structure_and_initial_state(client):
+    html = client.get("/").get_data(as_text=True)
+    parser = _FormStructureParser()
+    parser.feed(html)
+
+    # Wizard shell is visible initially while result screen is hidden
+    wiz_tag, wiz_attrs = parser.elements_by_id["assessment-wizard"]
+    assert wiz_tag == "section"
+    assert "hidden" not in wiz_attrs
+
+    res_tag, res_attrs = parser.elements_by_id["assessment-result"]
+    assert res_tag == "section"
+    assert "hidden" in res_attrs
+
+    # Progress indicator and stepper controls
+    for req_id in (
+        "wizard-card",
+        "wizard-heading",
+        "wizard-progress",
+        "wizard-step-label",
+        "wizard-progress-track",
+        "wizard-progress-fill",
+        "step-nav-1",
+        "step-nav-2",
+        "step-nav-3",
+    ):
+        assert req_id in parser.elements_by_id
+
+    _, nav1_attrs = parser.elements_by_id["step-nav-1"]
+    _, nav2_attrs = parser.elements_by_id["step-nav-2"]
+    _, nav3_attrs = parser.elements_by_id["step-nav-3"]
+    assert nav1_attrs.get("aria-current") == "step"
+    assert "disabled" not in nav1_attrs
+    assert "disabled" in nav2_attrs
+    assert "disabled" in nav3_attrs
+
+    # Step 1 visible initially; Steps 2 and 3 hidden initially
+    _, step1_attrs = parser.elements_by_id["step-1"]
+    _, step2_attrs = parser.elements_by_id["step-2"]
+    _, step3_attrs = parser.elements_by_id["step-3"]
+    assert "hidden" not in step1_attrs
+    assert "hidden" in step2_attrs
+    assert "hidden" in step3_attrs
+
+    # Navigation, review, edit, and action controls
+    for req_id in (
+        "step-1-heading",
+        "step-1-next-btn",
+        "clear-form-btn",
+        "step-2-heading",
+        "step-2-back-btn",
+        "step-2-next-btn",
+        "step-3-heading",
+        "step-3-back-btn",
+        "submit-btn",
+        "submit-btn-text",
+        "review-summary-container",
+        "review-company-list",
+        "review-internship-list",
+        "review-offer-text",
+        "review-payment-list",
+        "review-requests-list",
+        "edit-step-1-btn",
+        "edit-step-2-internship-btn",
+        "edit-step-2-offer-btn",
+        "edit-step-2-payment-btn",
+        "edit-step-2-requests-btn",
+        "result-heading",
+        "verification-limitations-panel",
+        "limitations-heading",
+        "limitations-list",
+        "print-report-btn",
+        "reset-after-result-btn",
+    ):
+        assert req_id in parser.elements_by_id
+
+    _, lim_attrs = parser.elements_by_id["verification-limitations-panel"]
+    assert "hidden" in lim_attrs
+
+    assert "Generate Assessment" in html
+
+    # Stage 6.1 / 6.1.1 Dedicated Result Screen section ordering:
+    # Summary -> Verification Limitations -> Warnings -> Pillars -> Unverified Checks -> Recommendations -> Actions
+    summary_pos = html.index('id="risk-summary-card"')
+    limitations_pos = html.index('id="verification-limitations-panel"')
+    warnings_pos = html.index('id="warnings-container"')
+    pillars_pos = html.index('id="pillars-grid"')
+    unverified_pos = html.index('id="unverified-list"')
+    recommendations_pos = html.index('id="recommendations-list"')
+    actions_pos = html.index('id="reset-after-result-btn"')
+    assert (
+        summary_pos
+        < limitations_pos
+        < warnings_pos
+        < pillars_pos
+        < unverified_pos
+        < recommendations_pos
+        < actions_pos
+    )
+
+
+def test_stage_61_css_wizard_and_result_hierarchy_rules(client):
+    css = client.get("/static/css/styles.css").get_data(as_text=True)
+    for selector in (
+        ".stepper-list",
+        ".stepper-btn",
+        ".review-dl",
+        ".btn-link",
+        ".score-number",
+        ".limitations-panel",
+        ".limitations-list",
+        ".status-raw-code",
+    ):
+        assert selector in css
+    assert "#assessment-wizard" in css
+
+
 def test_all_js_referenced_ids_and_containers_exist_in_html(client):
     html = client.get("/").get_data(as_text=True)
     parser = _FormStructureParser()

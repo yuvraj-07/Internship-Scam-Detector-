@@ -1,8 +1,10 @@
 # Stage 6.1 — Guided Assessment Redesign Specification
 
-**Project Name:** Internship Scam Detector  
-**Document Status:** **ACTIVE FRONTEND INTERACTION SPECIFICATION FOR NEXT REDESIGN (STAGE 6.1 — APPROVED; PENDING IMPLEMENTATION)**  
-**Scope Note:** This document defines the approved next frontend interaction and layout redesign (Stage 6.1). It does **not** alter any backend component, and historical Phase 2 UI specifications remain preserved for traceability of Stage 6.
+**Project Name:** Internship Scam Detector
+
+**Document Status:** **IMPLEMENTED AND REVIEWED (STAGE 6.1 & STAGE 6.1.1 COMPLETE; STAGE 6.2 RELEASE CHECKPOINT)**
+
+**Scope Note:** This document defines the guided frontend interaction and layout redesign (Stages 6.1 and 6.1.1). It keeps every backend component strictly frozen, and historical Phase 2 UI specifications remain preserved for traceability of Stage 6.
 
 ---
 
@@ -154,7 +156,7 @@ All Stage 6 WCAG 2.1 Level AA and responsive commitments apply across both the m
 
 ## 7. Testing Requirements for Stage 6.1 Implementation
 
-Before Stage 6.1 can be approved upon future implementation, automated and browser-verified checks must cover:
+The automated wizard, API contract, clarity refinements, and responsive/accessibility checks executed against the completed implementation:
 
 1. Correct initial step (Step 1 rendered active; Steps 2, 3, and Result hidden).
 2. Forward and backward navigation (`Continue` / `Back` transitions).
@@ -172,3 +174,11 @@ Before Stage 6.1 can be approved upon future implementation, automated and brows
 14. Comprehensive API and network error handling (`400`, `404`, `405`, `413`, `415`, `500`, network failure, malformed JSON/schema) preserving cross-step state.
 15. Reset (`Assess Another Offer` returning cleanly to empty Step 1) and Print (`window.print()`) actions.
 16. Responsive layout (desktop + mobile) and accessibility (focus management, ARIA attributes, zero horizontal overflow) checks.
+
+---
+
+## 8. Implementation & Review Summary (Stages 6.1–6.2)
+
+- **Stage 6.1 Implemented (`app/templates/index.html`, `app/static/css/styles.css`, `app/static/js/app.js`):** Delivered the 3-step guided assessment flow (`#step-1`, `#step-2`, `#step-3`), in-memory answer preservation, conditional payment clearing, and the dedicated `#assessment-result` screen with the frozen `POST /api/assess` backend contract untouched.
+- **Stage 6.1.1 Clarity Refinements:** Added a neutral `#verification-limitations-panel` driven dynamically and without duplication from API verification pillars and `unverified_checks` (hidden cleanly when empty), alongside student-friendly verification status labels (`VERIFICATION_STATUS_LABELS`) that retain technical API codes as secondary `.status-raw-code` transparency badges without mutating raw response data.
+- **QA & Release Verification (Stage 6.2):** Full automated pytest suite passed (`563 passed, 0 failed`). The user manually reviewed desktop and mobile layouts in a live browser and reported passing manual results for three controlled risk scenarios (*mandatory upfront payment*, *sensitive credential request*, and *company/recruiter domain mismatch*). Automated Chrome DevTools verification was unavailable on the host (`DevToolsActivePort` missing) and is not claimed.

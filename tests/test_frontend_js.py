@@ -83,6 +83,21 @@ def test_frontend_js_behavior_with_live_backend_payloads(client):
                 "personal_documents_requested": "no",
             },
         ),
+        "missing_recruiter_email": _post_json(
+            client,
+            {
+                "company_name": "Infosys Limited",
+                "company_website": "https://www.infosys.com",
+                "internship_role": "Systems Engineering Intern",
+                "offer_text": (
+                    "We invite you to join the Systems Engineering Intern program after completing "
+                    "our technical screening rounds."
+                ),
+                "payment_requested": "no",
+                "credentials_requested": "no",
+                "personal_documents_requested": "no",
+            },
+        ),
     }
 
     script_path = Path(__file__).resolve().parent / "js" / "frontend.test.mjs"

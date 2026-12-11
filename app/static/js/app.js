@@ -1,6 +1,6 @@
 /**
- * Frontend controller for the Internship Scam Detector single-page prototype.
- * Integrates strictly with POST /api/assess using text-safe DOM manipulation.
+ * Frontend controller for the Internship Scam Detector Stage 6.1 guided wizard & result screen.
+ * Integrates strictly with POST /api/assess using in-memory state and text-safe DOM manipulation.
  */
 (function (root) {
   "use strict";
@@ -56,11 +56,52 @@
     "personal_documents_requested",
   ];
 
+  var STEP_FIELDS = {
+    1: ["company_name", "company_website", "recruiter_name", "recruiter_email"],
+    2: [
+      "internship_role",
+      "duration",
+      "stipend",
+      "offer_text",
+      "payment_requested",
+      "payment_amount",
+      "payment_purpose",
+      "payment_purpose_details",
+      "credentials_requested",
+      "personal_documents_requested",
+    ],
+    3: [],
+  };
+
+  var STEP_META = {
+    1: {
+      title: "Company and Recruiter Information",
+      progressWidth: "33.33%",
+    },
+    2: {
+      title: "Internship and Payment Details",
+      progressWidth: "66.67%",
+    },
+    3: {
+      title: "Review and Generate Assessment",
+      progressWidth: "100%",
+    },
+  };
+
+  var PAYMENT_PURPOSE_LABELS = {
+    registration: "Registration / Onboarding / Processing Fee",
+    training: "Training / Induction Material Fee",
+    equipment: "Laptop / Equipment / Deposit Charge",
+    certificate: "Certificate / Evaluation Fee",
+    independent_course: "Independent Course Charge Linked to Offer",
+    other: "Other Reason",
+  };
+
   var FINDING_STATUS_DESCRIPTIONS = {
     USER_REPORTED:
-      "User Reported — Self-reported questionnaire selection (not an independently verified fact).",
+      "User Reported — Self-reported selection from your questionnaire answers (not an independently verified fact).",
     DETECTED_IN_TEXT:
-      "Detected in Text — Automated pattern match inside submitted offer text (heuristic indicator).",
+      "Detected in Text — Automated heuristic pattern match inside the pasted offer text (not an independently verified fact).",
     INDEPENDENTLY_VERIFIED:
       "Independently Verified — Matched against local curated reference list (verifies list classification only, not employment or legitimacy).",
     DERIVED_FROM_SUBMITTED_INPUT:
@@ -77,6 +118,40 @@
     credentials_requested: "Security Credentials Request Status",
     personal_documents_requested: "Personal Onboarding Documents Status",
   };
+
+  var VERIFICATION_STATUS_LABELS = {
+    NOT_FOUND_IN_REFERENCE_DATASET: "Not listed in our reference dataset",
+    NOT_VERIFIED: "Authenticity not verified",
+    NOT_PROVIDED: "Information not provided",
+    UNABLE_TO_ASSESS: "Unable to assess",
+    NOT_COMPARABLE: "Cannot compare with available information",
+    LISTED_IN_REFERENCE_DATASET: "Listed in reference dataset",
+    UNABLE_TO_DETERMINE: "Unable to determine",
+    VALID: "Valid format",
+    INVALID: "Invalid format",
+    UNAVAILABLE: "Not available in offline screening",
+    LISTED_PUBLIC_WEBMAIL: "Public webmail provider",
+    NOT_LISTED_IN_REFERENCE_DATASET: "Not listed in public-webmail dataset",
+    STRUCTURALLY_RELATED: "Aligns with submitted website domain",
+    POTENTIAL_MISMATCH: "Differs from company website domain",
+    SUPPRESSED_BY_PUBLIC_WEBMAIL: "Not compared (public webmail used)",
+    INCONCLUSIVE: "Inconclusive (needs confirmation)",
+  };
+
+  function getFriendlyVerificationStatus(rawStatus) {
+    if (typeof rawStatus !== "string" || !rawStatus.trim()) {
+      return { raw: "", display: "Unavailable", isMapped: false };
+    }
+    var trimmed = rawStatus.trim();
+    if (Object.prototype.hasOwnProperty.call(VERIFICATION_STATUS_LABELS, trimmed)) {
+      return {
+        raw: trimmed,
+        display: VERIFICATION_STATUS_LABELS[trimmed],
+        isMapped: true,
+      };
+    }
+    return { raw: trimmed, display: trimmed, isMapped: false };
+  }
 
   function isPlainObject(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -378,10 +453,10 @@
     }
   }
 
-  function validateFormValues(values) {
+  function validateFieldList(fieldList, values) {
     var fieldErrors = {};
-    for (var i = 0; i < FIELD_ORDER.length; i += 1) {
-      var field = FIELD_ORDER[i];
+    for (var i = 0; i < fieldList.length; i += 1) {
+      var field = fieldList[i];
       var message = validateSingleField(field, values);
       if (message) {
         fieldErrors[field] = message;
@@ -391,6 +466,15 @@
       isValid: Object.keys(fieldErrors).length === 0,
       fieldErrors: fieldErrors,
     };
+  }
+
+  function validateStepValues(stepNumber, values) {
+    var fields = STEP_FIELDS[stepNumber] || [];
+    return validateFieldList(fields, values);
+  }
+
+  function validateFormValues(values) {
+    return validateFieldList(FIELD_ORDER, values);
   }
 
   /**
@@ -463,6 +547,46 @@
     dl.appendChild(createElementWithText(doc, "dd", "", value));
   }
 
+  function appendStatusMetaRow(doc, dl, label, rawStatus) {
+    if (typeof rawStatus !== "string" || !rawStatus.trim()) {
+      return;
+    }
+    var statusInfo = getFriendlyVerificationStatus(rawStatus);
+    dl.appendChild(createElementWithText(doc, "dt", "", label));
+    var dd = doc.createElement("dd");
+    dd.setAttribute("data-raw-status", statusInfo.raw);
+    dd.appendChild(createElementWithText(doc, "span", "status-friendly-value", statusInfo.display));
+    if (statusInfo.isMapped && statusInfo.raw !== statusInfo.display) {
+      dd.appendChild(doc.createTextNode(" "));
+      dd.appendChild(createElementWithText(doc, "code", "status-raw-code", statusInfo.raw));
+    }
+    dl.appendChild(dd);
+  }
+
+  function renderDefinitionRows(doc, dlEl, rows) {
+    if (!dlEl) {
+      return;
+    }
+    dlEl.textContent = "";
+    for (var i = 0; i < rows.length; i += 1) {
+      dlEl.appendChild(createElementWithText(doc, "dt", "", rows[i][0]));
+      dlEl.appendChild(createElementWithText(doc, "dd", "", rows[i][1]));
+    }
+  }
+
+  function formatChoiceLabel(choice) {
+    if (choice === "yes") {
+      return "Yes";
+    }
+    if (choice === "no") {
+      return "No";
+    }
+    if (choice === "not_sure") {
+      return "Not sure";
+    }
+    return "Not selected";
+  }
+
   function getCategoryBadgeVisuals(riskCategory, riskLabel) {
     if (riskCategory === "high") {
       return { className: "status-pill pill-high", text: "[!] " + riskLabel };
@@ -475,23 +599,32 @@
 
   function getCompanyPillarBadge(status) {
     if (status === "LISTED_IN_REFERENCE_DATASET") {
-      return { className: "status-pill pill-info", text: "[i] Listed in Reference Dataset" };
+      return { className: "status-pill pill-info", text: "[i] Listed in reference dataset" };
     }
     if (status === "NOT_FOUND_IN_REFERENCE_DATASET") {
-      return { className: "status-pill pill-neutral", text: "[?] Not Found in Reference Dataset" };
+      return {
+        className: "status-pill pill-neutral",
+        text: "[?] " + VERIFICATION_STATUS_LABELS.NOT_FOUND_IN_REFERENCE_DATASET,
+      };
     }
-    return { className: "status-pill pill-neutral", text: "[?] Unable to Determine" };
+    return {
+      className: "status-pill pill-neutral",
+      text: "[?] " + getFriendlyVerificationStatus(status || "UNABLE_TO_DETERMINE").display,
+    };
   }
 
   function getWebsitePillarBadge(pillar) {
     var auth = pillar.website_authenticity || "NOT_VERIFIED";
     if (pillar.domain_syntax === "INVALID") {
-      return { className: "status-pill pill-warning", text: "[!] Invalid Syntax / Authenticity Not Verified" };
+      return { className: "status-pill pill-warning", text: "[!] Invalid format / Authenticity not verified" };
     }
     if (pillar.domain_syntax === "NOT_PROVIDED") {
-      return { className: "status-pill pill-neutral", text: "[?] Website Not Provided" };
+      return { className: "status-pill pill-neutral", text: "[?] Website not provided" };
     }
-    return { className: "status-pill pill-neutral", text: "[?] Authenticity: " + auth };
+    return {
+      className: "status-pill pill-neutral",
+      text: "[?] " + getFriendlyVerificationStatus(auth).display,
+    };
   }
 
   function getRecruiterPillarBadge(pillar) {
@@ -507,7 +640,16 @@
     if (pillar.email_syntax === "INVALID") {
       return { className: "status-pill pill-warning", text: "[!] Invalid Email Syntax" };
     }
-    return { className: "status-pill pill-neutral", text: "[?] Unable to Assess" };
+    if (pillar.email_syntax === "NOT_PROVIDED") {
+      return {
+        className: "status-pill pill-neutral",
+        text: "[?] " + VERIFICATION_STATUS_LABELS.NOT_PROVIDED,
+      };
+    }
+    return {
+      className: "status-pill pill-neutral",
+      text: "[?] " + VERIFICATION_STATUS_LABELS.UNABLE_TO_ASSESS,
+    };
   }
 
   function getOfferPillarBadge(status) {
@@ -533,7 +675,7 @@
     companyCard.appendChild(companyHeader);
 
     var companyDl = createElementWithText(doc, "dl", "pillar-meta-list", null);
-    appendMetaRow(doc, companyDl, "Raw Status", company.status || "UNABLE_TO_DETERMINE");
+    appendStatusMetaRow(doc, companyDl, "Dataset Status", company.status || "UNABLE_TO_DETERMINE");
     appendMetaRow(doc, companyDl, "Reference ID", company.matched_company_id);
     appendMetaRow(doc, companyDl, "Matched Entry", company.matched_name || "None");
     appendMetaRow(doc, companyDl, "Match Type", company.match_type || "None");
@@ -577,10 +719,10 @@
     websiteCard.appendChild(websiteHeader);
 
     var websiteDl = createElementWithText(doc, "dl", "pillar-meta-list", null);
-    appendMetaRow(doc, websiteDl, "Domain Syntax", website.domain_syntax || "NOT_PROVIDED");
+    appendStatusMetaRow(doc, websiteDl, "Domain Syntax", website.domain_syntax || "NOT_PROVIDED");
     appendMetaRow(doc, websiteDl, "Extracted Hostname", website.hostname || "None");
-    appendMetaRow(doc, websiteDl, "Domain Relationship", website.domain_relationship || "NOT_COMPARABLE");
-    appendMetaRow(doc, websiteDl, "Website Authenticity", website.website_authenticity || "NOT_VERIFIED");
+    appendStatusMetaRow(doc, websiteDl, "Domain Relationship", website.domain_relationship || "NOT_COMPARABLE");
+    appendStatusMetaRow(doc, websiteDl, "Website Authenticity", website.website_authenticity || "NOT_VERIFIED");
     websiteCard.appendChild(websiteDl);
     websiteCard.appendChild(createElementWithText(doc, "p", "pillar-details", website.details || ""));
     cards.push(websiteCard);
@@ -595,11 +737,11 @@
     recruiterCard.appendChild(recruiterHeader);
 
     var recruiterDl = createElementWithText(doc, "dl", "pillar-meta-list", null);
-    appendMetaRow(doc, recruiterDl, "Email Syntax", recruiter.email_syntax || "NOT_PROVIDED");
+    appendStatusMetaRow(doc, recruiterDl, "Email Syntax", recruiter.email_syntax || "NOT_PROVIDED");
     appendMetaRow(doc, recruiterDl, "Email Domain", recruiter.email_domain || "None");
-    appendMetaRow(doc, recruiterDl, "Provider Classification", recruiter.provider_classification || "NOT_PROVIDED");
+    appendStatusMetaRow(doc, recruiterDl, "Provider Classification", recruiter.provider_classification || "NOT_PROVIDED");
     appendMetaRow(doc, recruiterDl, "Domain Comparison", recruiter.domain_comparison || "Unable to assess");
-    appendMetaRow(doc, recruiterDl, "Domain Relationship", recruiter.domain_relationship || "NOT_COMPARABLE");
+    appendStatusMetaRow(doc, recruiterDl, "Domain Relationship", recruiter.domain_relationship || "NOT_COMPARABLE");
     recruiterCard.appendChild(recruiterDl);
     recruiterCard.appendChild(createElementWithText(doc, "p", "pillar-details", recruiter.details || ""));
     cards.push(recruiterCard);
@@ -733,6 +875,194 @@
     }
   }
 
+  function buildVerificationLimitations(data) {
+    if (!isPlainObject(data)) {
+      return [];
+    }
+    var pillars = isPlainObject(data.verification_pillars) ? data.verification_pillars : {};
+    var company = isPlainObject(pillars.company_existence) ? pillars.company_existence : {};
+    var website = isPlainObject(pillars.website_identity) ? pillars.website_identity : {};
+    var recruiter = isPlainObject(pillars.recruiter_identity) ? pillars.recruiter_identity : {};
+    var unverified = Array.isArray(data.unverified_checks) ? data.unverified_checks : [];
+
+    var items = [];
+    var seenKeys = new Set();
+    var seenMessages = new Set();
+
+    function addLimitation(key, message) {
+      var cleanMsg = typeof message === "string" ? message.trim() : "";
+      if (!cleanMsg || seenKeys.has(key)) {
+        return;
+      }
+      var normalized = cleanMsg.toLowerCase();
+      if (seenMessages.has(normalized)) {
+        return;
+      }
+      seenKeys.add(key);
+      seenMessages.add(normalized);
+      items.push({ key: key, message: cleanMsg });
+    }
+
+    // 1. Company reference limitations
+    if (company.status === "NOT_FOUND_IN_REFERENCE_DATASET") {
+      addLimitation(
+        "company_existence",
+        "Company not found in the local reference dataset (absence from this dataset does not indicate fraud)."
+      );
+    } else if (company.status === "UNABLE_TO_DETERMINE") {
+      addLimitation(
+        "company_existence",
+        "Company reference lookup could not determine a match from the submitted details."
+      );
+    }
+
+    // 2. Website syntax & authenticity limitations
+    if (website.domain_syntax === "NOT_PROVIDED") {
+      addLimitation(
+        "company_website",
+        "Company website was not provided, so domain format and email-domain comparison could not be checked."
+      );
+    } else if (website.domain_syntax === "INVALID") {
+      addLimitation(
+        "company_website",
+        "Submitted company website format was invalid, so domain comparison could not be completed."
+      );
+    } else if (website.domain_syntax === "UNAVAILABLE") {
+      addLimitation(
+        "company_website",
+        "Company website check was unavailable for this assessment."
+      );
+    }
+
+    if (website.website_authenticity === "NOT_VERIFIED") {
+      addLimitation(
+        "website_authenticity",
+        "Website authenticity and corporate ownership were not verified (offline screening checks domain format only)."
+      );
+    }
+
+    // 3. Recruiter email & domain comparison limitations
+    if (recruiter.email_syntax === "NOT_PROVIDED") {
+      addLimitation(
+        "recruiter_email",
+        "Recruiter email was not provided, so email domain and webmail checks could not be performed."
+      );
+    } else if (recruiter.email_syntax === "INVALID") {
+      addLimitation(
+        "recruiter_email",
+        "Submitted recruiter email format was invalid, so sender domain checks could not be completed."
+      );
+    } else if (recruiter.provider_classification === "UNABLE_TO_DETERMINE") {
+      addLimitation(
+        "public_webmail_classification",
+        "Recruiter email provider could not be classified using the local webmail reference list."
+      );
+    } else if (
+      (recruiter.domain_relationship === "NOT_COMPARABLE" ||
+        recruiter.domain_relationship === "UNABLE_TO_DETERMINE") &&
+      website.domain_syntax === "VALID" &&
+      recruiter.provider_classification !== "LISTED_PUBLIC_WEBMAIL"
+    ) {
+      addLimitation(
+        "recruiter_domain_comparison",
+        "Recruiter email domain and company website domain could not be compared with the available information."
+      );
+    }
+
+    // 4. Other unavailable / inconclusive checks from API unverified_checks (deduplicated)
+    for (var i = 0; i < unverified.length; i += 1) {
+      var entry = unverified[i];
+      if (!isPlainObject(entry) || typeof entry.check !== "string") {
+        continue;
+      }
+      var checkKey = entry.check.trim();
+      if (!checkKey) {
+        continue;
+      }
+      if (checkKey === "company_reference_lookup") {
+        if (!seenKeys.has("company_existence")) {
+          addLimitation(
+            "company_existence",
+            "Company reference dataset lookup was unavailable for this assessment."
+          );
+        }
+        continue;
+      }
+      if (seenKeys.has(checkKey)) {
+        continue;
+      }
+
+      if (checkKey === "recruiter_employment_status") {
+        addLimitation(
+          "recruiter_employment_status",
+          "Recruiter identity, active employment, and corporate authorization could not be assessed offline."
+        );
+      } else if (checkKey === "website_authenticity") {
+        addLimitation(
+          "website_authenticity",
+          "Website authenticity and corporate ownership were not verified."
+        );
+      } else if (checkKey === "company_website") {
+        addLimitation(
+          "company_website",
+          entry.status === "NOT_PROVIDED"
+            ? "Company website was not provided, so domain format and email-domain comparison could not be checked."
+            : "Company website domain could not be assessed from the submitted input."
+        );
+      } else if (checkKey === "recruiter_email") {
+        addLimitation(
+          "recruiter_email",
+          entry.status === "NOT_PROVIDED"
+            ? "Recruiter email was not provided, so email domain and webmail checks could not be performed."
+            : "Recruiter email could not be assessed from the submitted input."
+        );
+      } else if (checkKey === "public_webmail_classification") {
+        addLimitation(
+          "public_webmail_classification",
+          "Public webmail classification was unavailable in this assessment."
+        );
+      } else if (checkKey === "credentials_requested") {
+        addLimitation(
+          "credentials_requested",
+          "Account credentials check is inconclusive because the question was marked Not sure."
+        );
+      } else if (checkKey === "personal_documents_requested") {
+        addLimitation(
+          "personal_documents_requested",
+          "Personal onboarding documents check is inconclusive because the question was marked Not sure."
+        );
+      } else {
+        var label = UNVERIFIED_CHECK_LABELS[checkKey] || checkKey.replace(/_/g, " ");
+        var statusDisplay = getFriendlyVerificationStatus(entry.status || "UNAVAILABLE").display;
+        var detail =
+          typeof entry.reason === "string" && entry.reason.trim()
+            ? ": " + entry.reason.trim()
+            : ".";
+        addLimitation(checkKey, label + " (" + statusDisplay + ")" + detail);
+      }
+    }
+
+    return items;
+  }
+
+  function renderVerificationLimitations(doc, panelEl, listEl, data) {
+    if (!panelEl || !listEl) {
+      return;
+    }
+    listEl.textContent = "";
+    var limitations = buildVerificationLimitations(data);
+    if (!limitations.length) {
+      panelEl.hidden = true;
+      return;
+    }
+    for (var i = 0; i < limitations.length; i += 1) {
+      var li = createElementWithText(doc, "li", "limitations-item", limitations[i].message);
+      li.setAttribute("data-limitation-key", limitations[i].key);
+      listEl.appendChild(li);
+    }
+    panelEl.hidden = false;
+  }
+
   function renderUnverifiedChecks(doc, listEl, unverified) {
     listEl.textContent = "";
     if (!unverified || unverified.length === 0) {
@@ -759,9 +1089,20 @@
       var checkKey = entry.check || "unverified_check";
       var label = UNVERIFIED_CHECK_LABELS[checkKey] || checkKey.replace(/_/g, " ");
       top.appendChild(createElementWithText(doc, "span", "unverified-check-name", label + " (" + checkKey + ")"));
-      top.appendChild(
-        createElementWithText(doc, "span", "status-pill pill-neutral", "[?] " + (entry.status || "UNAVAILABLE"))
+
+      var rawStatus = entry.status || "UNAVAILABLE";
+      var statusInfo = getFriendlyVerificationStatus(rawStatus);
+      var statusMeta = createElementWithText(doc, "span", "unverified-status-meta", null);
+      statusMeta.setAttribute("data-raw-status", statusInfo.raw);
+      statusMeta.appendChild(
+        createElementWithText(doc, "span", "status-pill pill-neutral", "[?] " + statusInfo.display)
       );
+      if (statusInfo.isMapped && statusInfo.raw !== statusInfo.display) {
+        statusMeta.appendChild(
+          createElementWithText(doc, "code", "status-raw-code", statusInfo.raw)
+        );
+      }
+      top.appendChild(statusMeta);
       li.appendChild(top);
       li.appendChild(createElementWithText(doc, "p", "unverified-reason", entry.reason || ""));
       listEl.appendChild(li);
@@ -840,11 +1181,37 @@
       return null;
     }
 
+    var wizardSection = activeDoc.getElementById("assessment-wizard");
+    var wizardCard = activeDoc.getElementById("wizard-card");
+    var wizardStepLabel = activeDoc.getElementById("wizard-step-label");
+    var wizardProgressTrack = activeDoc.getElementById("wizard-progress-track");
+    var wizardProgressFill = activeDoc.getElementById("wizard-progress-fill");
+
+    var stepNavButtons = {
+      1: activeDoc.getElementById("step-nav-1"),
+      2: activeDoc.getElementById("step-nav-2"),
+      3: activeDoc.getElementById("step-nav-3"),
+    };
+    var stepSections = {
+      1: activeDoc.getElementById("step-1"),
+      2: activeDoc.getElementById("step-2"),
+      3: activeDoc.getElementById("step-3"),
+    };
+    var stepHeadings = {
+      1: activeDoc.getElementById("step-1-heading"),
+      2: activeDoc.getElementById("step-2-heading"),
+      3: activeDoc.getElementById("step-3-heading"),
+    };
+
     var fieldsWrapper = activeDoc.getElementById("form-fields-wrapper");
+    var step1NextBtn = activeDoc.getElementById("step-1-next-btn");
+    var clearFormBtn = activeDoc.getElementById("clear-form-btn");
+    var step2BackBtn = activeDoc.getElementById("step-2-back-btn");
+    var step2NextBtn = activeDoc.getElementById("step-2-next-btn");
+    var step3BackBtn = activeDoc.getElementById("step-3-back-btn");
     var submitBtn = activeDoc.getElementById("submit-btn");
     var submitSpinner = activeDoc.getElementById("submit-spinner");
     var submitBtnText = activeDoc.getElementById("submit-btn-text");
-    var clearFormBtn = activeDoc.getElementById("clear-form-btn");
     var apiErrorBanner = activeDoc.getElementById("api-error-banner");
     var a11yStatus = activeDoc.getElementById("a11y-status");
 
@@ -852,7 +1219,23 @@
     var offerTextEl = activeDoc.getElementById("offer_text");
     var offerCounterEl = activeDoc.getElementById("offer_text-counter");
 
+    // Step 3 Review elements
+    var reviewCompanyList = activeDoc.getElementById("review-company-list");
+    var reviewInternshipList = activeDoc.getElementById("review-internship-list");
+    var reviewOfferText = activeDoc.getElementById("review-offer-text");
+    var reviewPaymentList = activeDoc.getElementById("review-payment-list");
+    var reviewRequestsList = activeDoc.getElementById("review-requests-list");
+    var editStepButtons = [
+      activeDoc.getElementById("edit-step-1-btn"),
+      activeDoc.getElementById("edit-step-2-internship-btn"),
+      activeDoc.getElementById("edit-step-2-offer-btn"),
+      activeDoc.getElementById("edit-step-2-payment-btn"),
+      activeDoc.getElementById("edit-step-2-requests-btn"),
+    ];
+
+    // Result screen elements
     var resultSection = activeDoc.getElementById("assessment-result");
+    var resultHeading = activeDoc.getElementById("result-heading");
     var riskSummaryCard = activeDoc.getElementById("risk-summary-card");
     var resultCategoryBadge = activeDoc.getElementById("result-category-badge");
     var resultMeta = activeDoc.getElementById("result-meta");
@@ -863,6 +1246,8 @@
     var impersonationBox = activeDoc.getElementById("result-impersonation-notice");
     var impersonationText = activeDoc.getElementById("impersonation-notice-text");
     var scoreDisclaimer = activeDoc.getElementById("result-score-disclaimer");
+    var limitationsPanel = activeDoc.getElementById("verification-limitations-panel");
+    var limitationsList = activeDoc.getElementById("limitations-list");
     var pillarsGrid = activeDoc.getElementById("pillars-grid");
     var warningsContainer = activeDoc.getElementById("warnings-container");
     var suppressedDetails = activeDoc.getElementById("suppressed-details");
@@ -874,7 +1259,10 @@
     var resetAfterResultBtn = activeDoc.getElementById("reset-after-result-btn");
 
     var state = {
+      currentStep: 1,
+      maxUnlockedStep: 1,
       isSubmitting: false,
+      inMemoryValues: {},
     };
 
     var textFieldIds = [
@@ -916,6 +1304,7 @@
       for (var j = 0; j < radioGroupNames.length; j += 1) {
         values[radioGroupNames[j]] = getCheckedRadioValue(radioGroupNames[j]);
       }
+      state.inMemoryValues = values;
       return values;
     }
 
@@ -951,13 +1340,23 @@
       }
     }
 
-    function showApiError(title, message) {
+    function showApiError(title, message, fieldErrors) {
       if (!apiErrorBanner) {
         return;
       }
       apiErrorBanner.textContent = "";
       apiErrorBanner.appendChild(createElementWithText(activeDoc, "p", "system-alert-title", title));
       apiErrorBanner.appendChild(createElementWithText(activeDoc, "p", "system-alert-message", message));
+      if (isPlainObject(fieldErrors) && Object.keys(fieldErrors).length > 0) {
+        var ul = createElementWithText(activeDoc, "ul", "system-alert-details", null);
+        var keys = Object.keys(fieldErrors);
+        for (var i = 0; i < keys.length; i += 1) {
+          ul.appendChild(
+            createElementWithText(activeDoc, "li", "", keys[i] + ": " + String(fieldErrors[keys[i]]))
+          );
+        }
+        apiErrorBanner.appendChild(ul);
+      }
       apiErrorBanner.hidden = false;
     }
 
@@ -1036,10 +1435,14 @@
       }
     }
 
-    function clearAllFieldErrors() {
-      for (var i = 0; i < FIELD_ORDER.length; i += 1) {
-        clearFieldError(FIELD_ORDER[i]);
+    function clearFieldListErrors(fields) {
+      for (var i = 0; i < fields.length; i += 1) {
+        clearFieldError(fields[i]);
       }
+    }
+
+    function clearAllFieldErrors() {
+      clearFieldListErrors(FIELD_ORDER);
     }
 
     function applyFieldErrors(fieldErrors) {
@@ -1049,18 +1452,12 @@
           setFieldError(field, fieldErrors[field]);
         }
       }
-      var unknownKeys = Object.keys(fieldErrors).filter(function (k) {
-        return FIELD_ORDER.indexOf(k) === -1;
-      });
-      if (unknownKeys.length > 0) {
-        var firstMsg = fieldErrors[unknownKeys[0]];
-        showApiError("Validation Error", String(firstMsg));
-      }
     }
 
-    function focusFirstInvalidField(fieldErrors) {
-      for (var i = 0; i < FIELD_ORDER.length; i += 1) {
-        var field = FIELD_ORDER[i];
+    function focusFirstInvalidField(fieldErrors, orderedFields) {
+      var list = orderedFields || FIELD_ORDER;
+      for (var i = 0; i < list.length; i += 1) {
+        var field = list[i];
         if (!fieldErrors[field]) {
           continue;
         }
@@ -1107,6 +1504,7 @@
         conditionalPanel.hidden = true;
         conditionalPanel.setAttribute("aria-hidden", "true");
       }
+      readFormValues();
     }
 
     function expandConditionalPayment(moveFocus) {
@@ -1127,6 +1525,172 @@
       if (moveFocus && amountEl && typeof amountEl.focus === "function") {
         amountEl.focus();
       }
+    }
+
+    function renderReviewSummary(values) {
+      renderDefinitionRows(activeDoc, reviewCompanyList, [
+        ["Company Name", normalizeText(values.company_name) || "Not provided"],
+        ["Company Website", normalizeText(values.company_website) || "Not provided"],
+        ["Recruiter Name", normalizeText(values.recruiter_name) || "Not provided"],
+        ["Recruiter Email", normalizeText(values.recruiter_email) || "Not provided"],
+      ]);
+
+      renderDefinitionRows(activeDoc, reviewInternshipList, [
+        ["Internship Role / Title", normalizeText(values.internship_role) || "Not provided"],
+        ["Internship Duration", normalizeText(values.duration) || "Not provided"],
+        ["Stipend Information", normalizeText(values.stipend) || "Not provided"],
+      ]);
+
+      if (reviewOfferText) {
+        reviewOfferText.textContent = normalizeText(values.offer_text);
+      }
+
+      var paymentRows = [["Payment Requested", formatChoiceLabel(values.payment_requested)]];
+      if (values.payment_requested === "yes") {
+        paymentRows.push([
+          "Requested Payment Amount",
+          normalizeText(values.payment_amount) || "Not provided",
+        ]);
+        paymentRows.push([
+          "Stated Purpose for Payment",
+          PAYMENT_PURPOSE_LABELS[values.payment_purpose] || values.payment_purpose || "Not provided",
+        ]);
+        paymentRows.push([
+          "Additional Explanation",
+          normalizeText(values.payment_purpose_details) || "Not provided",
+        ]);
+      }
+      renderDefinitionRows(activeDoc, reviewPaymentList, paymentRows);
+
+      renderDefinitionRows(activeDoc, reviewRequestsList, [
+        ["Account Security Credentials Requested", formatChoiceLabel(values.credentials_requested)],
+        [
+          "Personal / Onboarding Documents Requested",
+          formatChoiceLabel(values.personal_documents_requested),
+        ],
+      ]);
+    }
+
+    function updateStepperUI() {
+      var current = state.currentStep;
+      var meta = STEP_META[current] || STEP_META[1];
+
+      if (wizardStepLabel) {
+        wizardStepLabel.textContent = "Step " + current + " of 3";
+      }
+      if (wizardProgressTrack) {
+        wizardProgressTrack.setAttribute("aria-valuenow", String(current));
+        wizardProgressTrack.setAttribute(
+          "aria-valuetext",
+          "Step " + current + " of 3: " + meta.title
+        );
+      }
+      if (wizardProgressFill) {
+        wizardProgressFill.style.width = meta.progressWidth;
+      }
+
+      for (var step = 1; step <= 3; step += 1) {
+        var panel = stepSections[step];
+        var navBtn = stepNavButtons[step];
+        if (panel) {
+          panel.hidden = step !== current;
+        }
+        if (navBtn) {
+          navBtn.disabled = state.isSubmitting || step > state.maxUnlockedStep;
+          if (step === current) {
+            navBtn.classList.add("is-active");
+            navBtn.classList.remove("is-completed");
+            navBtn.setAttribute("aria-current", "step");
+          } else {
+            navBtn.classList.remove("is-active");
+            navBtn.removeAttribute("aria-current");
+            if (step < state.maxUnlockedStep) {
+              navBtn.classList.add("is-completed");
+            } else {
+              navBtn.classList.remove("is-completed");
+            }
+          }
+        }
+      }
+    }
+
+    function showStep(stepNumber, options) {
+      var opts = options || {};
+      state.currentStep = stepNumber;
+      if (stepNumber === 3) {
+        renderReviewSummary(readFormValues());
+      }
+      updateStepperUI();
+
+      if (opts.scroll !== false && wizardCard && typeof wizardCard.scrollIntoView === "function") {
+        wizardCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      if (opts.focusHeading !== false) {
+        var headingEl = stepHeadings[stepNumber];
+        if (headingEl && typeof headingEl.focus === "function") {
+          headingEl.focus();
+        }
+      }
+      if (opts.announce !== false) {
+        var meta = STEP_META[stepNumber] || STEP_META[1];
+        announceStatus("Step " + stepNumber + " of 3: " + meta.title + ".");
+      }
+    }
+
+    function advanceFromStep(fromStep) {
+      if (state.isSubmitting) {
+        return false;
+      }
+      clearApiError();
+      var stepFields = STEP_FIELDS[fromStep] || [];
+      clearFieldListErrors(stepFields);
+
+      var values = readFormValues();
+      var validation = validateStepValues(fromStep, values);
+      if (!validation.isValid) {
+        applyFieldErrors(validation.fieldErrors);
+        focusFirstInvalidField(validation.fieldErrors, stepFields);
+        announceStatus(
+          "Step " + fromStep + " contains validation errors. Please review the highlighted fields."
+        );
+        return false;
+      }
+
+      var nextStep = Math.min(3, fromStep + 1);
+      if (nextStep > state.maxUnlockedStep) {
+        state.maxUnlockedStep = nextStep;
+      }
+      showStep(nextStep, { scroll: true, focusHeading: true, announce: true });
+      return true;
+    }
+
+    function navigateToStep(targetStep) {
+      if (state.isSubmitting || targetStep === state.currentStep) {
+        return false;
+      }
+      if (targetStep < 1 || targetStep > 3 || targetStep > state.maxUnlockedStep) {
+        return false;
+      }
+      if (targetStep > state.currentStep) {
+        for (var s = state.currentStep; s < targetStep; s += 1) {
+          var stepFields = STEP_FIELDS[s] || [];
+          clearFieldListErrors(stepFields);
+          var validation = validateStepValues(s, readFormValues());
+          if (!validation.isValid) {
+            if (state.currentStep !== s) {
+              showStep(s, { scroll: true, focusHeading: false, announce: false });
+            }
+            applyFieldErrors(validation.fieldErrors);
+            focusFirstInvalidField(validation.fieldErrors, stepFields);
+            announceStatus(
+              "Step " + s + " contains validation errors. Please review the highlighted fields."
+            );
+            return false;
+          }
+        }
+      }
+      showStep(targetStep, { scroll: true, focusHeading: true, announce: true });
+      return true;
     }
 
     function hideAndClearResults() {
@@ -1167,6 +1731,12 @@
       if (scoreDisclaimer) {
         scoreDisclaimer.textContent = "";
       }
+      if (limitationsList) {
+        limitationsList.textContent = "";
+      }
+      if (limitationsPanel) {
+        limitationsPanel.hidden = true;
+      }
       if (riskMeterFill) {
         riskMeterFill.style.width = "0%";
       }
@@ -1175,9 +1745,41 @@
       }
     }
 
+    function renderResultMetadata(data, submittedContext) {
+      if (!resultMeta) {
+        return;
+      }
+      resultMeta.textContent = "";
+      var metaEntries = [];
+      if (submittedContext && submittedContext.company_name) {
+        metaEntries.push(["Company", submittedContext.company_name]);
+      }
+      if (submittedContext && submittedContext.internship_role) {
+        metaEntries.push(["Role", submittedContext.internship_role]);
+      }
+      if (typeof data.timestamp === "string" && data.timestamp) {
+        metaEntries.push(["Evaluated", data.timestamp]);
+      }
+      if (typeof data.assessment_id === "string" && data.assessment_id) {
+        metaEntries.push(["Assessment ID", data.assessment_id]);
+      }
+      for (var i = 0; i < metaEntries.length; i += 1) {
+        var item = createElementWithText(activeDoc, "span", "result-meta-item", null);
+        item.appendChild(
+          createElementWithText(activeDoc, "span", "result-meta-label", metaEntries[i][0] + ":")
+        );
+        item.appendChild(activeDoc.createTextNode(metaEntries[i][1]));
+        resultMeta.appendChild(item);
+      }
+    }
+
     function renderAssessmentResult(data, submittedContext) {
       if (!resultSection || !riskSummaryCard) {
         return;
+      }
+
+      if (wizardSection) {
+        wizardSection.hidden = true;
       }
 
       riskSummaryCard.classList.remove("risk-low", "risk-potential", "risk-high");
@@ -1189,22 +1791,7 @@
         resultCategoryBadge.textContent = badgeInfo.text;
       }
 
-      if (resultMeta) {
-        var metaParts = [];
-        if (submittedContext && submittedContext.company_name) {
-          metaParts.push("Company: " + submittedContext.company_name);
-        }
-        if (submittedContext && submittedContext.internship_role) {
-          metaParts.push("Role: " + submittedContext.internship_role);
-        }
-        if (typeof data.timestamp === "string" && data.timestamp) {
-          metaParts.push("Evaluated: " + data.timestamp);
-        }
-        if (typeof data.assessment_id === "string" && data.assessment_id) {
-          metaParts.push("ID: " + data.assessment_id);
-        }
-        resultMeta.textContent = metaParts.join(" | ");
-      }
+      renderResultMetadata(data, submittedContext);
 
       var clampedScore = Math.max(0, Math.min(100, Math.round(data.risk_score)));
       if (resultRiskScore) {
@@ -1235,12 +1822,8 @@
         scoreDisclaimer.textContent = data.score_disclaimer;
       }
 
-      if (pillarsGrid) {
-        pillarsGrid.textContent = "";
-        var cards = buildPillarCards(activeDoc, data.verification_pillars);
-        for (var i = 0; i < cards.length; i += 1) {
-          pillarsGrid.appendChild(cards[i]);
-        }
+      if (limitationsPanel && limitationsList) {
+        renderVerificationLimitations(activeDoc, limitationsPanel, limitationsList, data);
       }
 
       if (warningsContainer) {
@@ -1257,6 +1840,14 @@
         );
       }
 
+      if (pillarsGrid) {
+        pillarsGrid.textContent = "";
+        var cards = buildPillarCards(activeDoc, data.verification_pillars);
+        for (var i = 0; i < cards.length; i += 1) {
+          pillarsGrid.appendChild(cards[i]);
+        }
+      }
+
       if (unverifiedList) {
         renderUnverifiedChecks(activeDoc, unverifiedList, data.unverified_checks);
       }
@@ -1266,10 +1857,12 @@
       }
 
       resultSection.hidden = false;
-      if (typeof resultSection.scrollIntoView === "function") {
-        resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (typeof root.scrollTo === "function") {
+        root.scrollTo({ top: 0, behavior: "smooth" });
       }
-      if (typeof riskSummaryCard.focus === "function") {
+      if (resultHeading && typeof resultHeading.focus === "function") {
+        resultHeading.focus();
+      } else if (typeof riskSummaryCard.focus === "function") {
         riskSummaryCard.focus();
       }
       announceStatus(
@@ -1277,7 +1870,7 @@
           clampedScore +
           " out of 100, categorized as " +
           data.risk_label +
-          ". Results displayed below."
+          "."
       );
     }
 
@@ -1293,14 +1886,26 @@
       if (clearFormBtn) {
         clearFormBtn.disabled = isLoading;
       }
+      if (step2BackBtn) {
+        step2BackBtn.disabled = isLoading;
+      }
+      if (step3BackBtn) {
+        step3BackBtn.disabled = isLoading;
+      }
+      for (var i = 0; i < editStepButtons.length; i += 1) {
+        if (editStepButtons[i]) {
+          editStepButtons[i].disabled = isLoading;
+        }
+      }
       if (submitSpinner) {
         submitSpinner.hidden = !isLoading;
       }
       if (submitBtnText) {
         submitBtnText.textContent = isLoading
-          ? "Analyzing offer credibility and checking verification signals..."
-          : "Check internship credibility";
+          ? "Generating Assessment..."
+          : "Generate Assessment";
       }
+      updateStepperUI();
     }
 
     function resetEntireForm(scrollToTop) {
@@ -1319,6 +1924,13 @@
       updateOfferCounter();
       hideAndClearResults();
 
+      if (wizardSection) {
+        wizardSection.hidden = false;
+      }
+      state.maxUnlockedStep = 1;
+      state.inMemoryValues = {};
+      showStep(1, { scroll: false, focusHeading: false, announce: false });
+
       var companyInput = activeDoc.getElementById("company_name");
       if (scrollToTop && typeof root.scrollTo === "function") {
         root.scrollTo({ top: 0, behavior: "smooth" });
@@ -1326,12 +1938,23 @@
       if (companyInput && typeof companyInput.focus === "function") {
         companyInput.focus();
       }
-      announceStatus("Form cleared. All fields have been reset.");
+      announceStatus("Assessment cleared. Returned to Step 1: Company and Recruiter Information.");
     }
 
     async function handleFormSubmit(event) {
-      event.preventDefault();
+      if (event && typeof event.preventDefault === "function") {
+        event.preventDefault();
+      }
       if (state.isSubmitting) {
+        return;
+      }
+
+      if (state.currentStep === 1) {
+        advanceFromStep(1);
+        return;
+      }
+      if (state.currentStep === 2) {
+        advanceFromStep(2);
         return;
       }
 
@@ -1339,11 +1962,21 @@
       clearAllFieldErrors();
 
       var values = readFormValues();
-      var validation = validateFormValues(values);
-      if (!validation.isValid) {
-        applyFieldErrors(validation.fieldErrors);
-        focusFirstInvalidField(validation.fieldErrors);
-        announceStatus("Form contains validation errors. Please review the highlighted fields.");
+      var step1Validation = validateStepValues(1, values);
+      if (!step1Validation.isValid) {
+        showStep(1, { scroll: true, focusHeading: false, announce: false });
+        applyFieldErrors(step1Validation.fieldErrors);
+        focusFirstInvalidField(step1Validation.fieldErrors, STEP_FIELDS[1]);
+        announceStatus("Step 1 contains validation errors. Please review the highlighted fields.");
+        return;
+      }
+
+      var step2Validation = validateStepValues(2, values);
+      if (!step2Validation.isValid) {
+        showStep(2, { scroll: true, focusHeading: false, announce: false });
+        applyFieldErrors(step2Validation.fieldErrors);
+        focusFirstInvalidField(step2Validation.fieldErrors, STEP_FIELDS[2]);
+        announceStatus("Step 2 contains validation errors. Please review the highlighted fields.");
         return;
       }
 
@@ -1390,14 +2023,16 @@
 
         if (!response.ok) {
           hideAndClearResults();
+          if (wizardSection) {
+            wizardSection.hidden = false;
+          }
           var errInfo = formatErrorFromResponse(response.status, jsonValid ? parsedJson : null);
           if (errInfo.fieldErrors && Object.keys(errInfo.fieldErrors).length > 0) {
             applyFieldErrors(errInfo.fieldErrors);
-            focusFirstInvalidField(errInfo.fieldErrors);
           }
-          showApiError(errInfo.title, errInfo.message);
+          showApiError(errInfo.title, errInfo.message, errInfo.fieldErrors);
           announceStatus("Assessment failed: " + errInfo.message);
-          if (!errInfo.fieldErrors && apiErrorBanner && typeof apiErrorBanner.focus === "function") {
+          if (apiErrorBanner && typeof apiErrorBanner.focus === "function") {
             apiErrorBanner.focus();
           }
           return;
@@ -1405,11 +2040,17 @@
 
         if (!jsonValid || !validateApiResultShape(parsedJson)) {
           hideAndClearResults();
+          if (wizardSection) {
+            wizardSection.hidden = false;
+          }
           showApiError(
             "Unexpected Response",
             "Received a malformed or incomplete response from the assessment service. Your entered information has been preserved. Please try again."
           );
           announceStatus("Assessment failed due to an unexpected server response.");
+          if (apiErrorBanner && typeof apiErrorBanner.focus === "function") {
+            apiErrorBanner.focus();
+          }
           return;
         }
 
@@ -1419,11 +2060,17 @@
         });
       } catch (_networkErr) {
         hideAndClearResults();
+        if (wizardSection) {
+          wizardSection.hidden = false;
+        }
         showApiError(
           "Unable to Complete Assessment",
           "Unable to reach the assessment server right now. Your entered information has been preserved. Please try submitting again."
         );
         announceStatus("Assessment failed because the server could not be reached.");
+        if (apiErrorBanner && typeof apiErrorBanner.focus === "function") {
+          apiErrorBanner.focus();
+        }
       } finally {
         if (timeoutId !== null) {
           clearTimeout(timeoutId);
@@ -1442,6 +2089,7 @@
         el.addEventListener("input", function () {
           clearFieldError(fieldId);
           clearApiError();
+          readFormValues();
           if (fieldId === "offer_text") {
             updateOfferCounter();
           }
@@ -1449,6 +2097,7 @@
         el.addEventListener("change", function () {
           clearFieldError(fieldId);
           clearApiError();
+          readFormValues();
         });
         if (requiredBlurFields.indexOf(fieldId) !== -1) {
           el.addEventListener("blur", function (blurEvent) {
@@ -1481,6 +2130,7 @@
                 collapseAndClearConditionalPayment();
               }
             }
+            readFormValues();
           });
           radios[k].addEventListener("keydown", function (keyEvent) {
             if (keyEvent && keyEvent.key === "Enter") {
@@ -1497,7 +2147,54 @@
       })(radioGroupNames[rIdx]);
     }
 
-    // Guarantee initial neutral radio & collapsed conditional state
+    // Step navigation controls
+    if (step1NextBtn) {
+      step1NextBtn.addEventListener("click", function () {
+        advanceFromStep(1);
+      });
+    }
+    if (step2BackBtn) {
+      step2BackBtn.addEventListener("click", function () {
+        navigateToStep(1);
+      });
+    }
+    if (step2NextBtn) {
+      step2NextBtn.addEventListener("click", function () {
+        advanceFromStep(2);
+      });
+    }
+    if (step3BackBtn) {
+      step3BackBtn.addEventListener("click", function () {
+        navigateToStep(2);
+      });
+    }
+
+    for (var sIdx = 1; sIdx <= 3; sIdx += 1) {
+      (function (targetStep) {
+        var navBtn = stepNavButtons[targetStep];
+        if (navBtn) {
+          navBtn.addEventListener("click", function () {
+            navigateToStep(targetStep);
+          });
+        }
+      })(sIdx);
+    }
+
+    for (var eIdx = 0; eIdx < editStepButtons.length; eIdx += 1) {
+      (function (btn) {
+        if (!btn) {
+          return;
+        }
+        btn.addEventListener("click", function () {
+          var stepAttr = Number(btn.getAttribute("data-edit-step"));
+          if (stepAttr === 1 || stepAttr === 2) {
+            navigateToStep(stepAttr);
+          }
+        });
+      })(editStepButtons[eIdx]);
+    }
+
+    // Initial UI setup: neutral defaults, collapsed conditional block, Step 1 visible
     syncSegmentedClasses();
     if (getCheckedRadioValue("payment_requested") === "yes") {
       expandConditionalPayment(false);
@@ -1505,6 +2202,7 @@
       collapseAndClearConditionalPayment();
     }
     updateOfferCounter();
+    showStep(1, { scroll: false, focusHeading: false, announce: false });
 
     form.addEventListener("submit", handleFormSubmit);
 
@@ -1529,7 +2227,17 @@
     }
 
     return {
+      getState: function () {
+        return {
+          currentStep: state.currentStep,
+          maxUnlockedStep: state.maxUnlockedStep,
+          isSubmitting: state.isSubmitting,
+          inMemoryValues: readFormValues(),
+        };
+      },
       readFormValues: readFormValues,
+      advanceFromStep: advanceFromStep,
+      navigateToStep: navigateToStep,
       handleFormSubmit: handleFormSubmit,
       resetEntireForm: resetEntireForm,
       collapseAndClearConditionalPayment: collapseAndClearConditionalPayment,
@@ -1549,11 +2257,16 @@
   }
 
   var exportedApi = {
+    STEP_FIELDS: STEP_FIELDS,
+    VERIFICATION_STATUS_LABELS: VERIFICATION_STATUS_LABELS,
+    getFriendlyVerificationStatus: getFriendlyVerificationStatus,
+    buildVerificationLimitations: buildVerificationLimitations,
     isValidHostname: isValidHostname,
     isValidWebsiteSyntax: isValidWebsiteSyntax,
     isValidEmailSyntax: isValidEmailSyntax,
     buildRequestPayload: buildRequestPayload,
     validateSingleField: validateSingleField,
+    validateStepValues: validateStepValues,
     validateFormValues: validateFormValues,
     validateApiResultShape: validateApiResultShape,
     formatErrorFromResponse: formatErrorFromResponse,
